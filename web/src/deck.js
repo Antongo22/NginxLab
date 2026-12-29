@@ -61,7 +61,7 @@ add(4,'Примеры','Как повторить опыт',
  'Изменит ли этот опыт файл в редакторе?', 'Нет. Временный контейнер получает отдельную конфигурацию. Оценка и журнал работы не меняются.')
 for(const [i,p] of practice.entries()){
  const n=i+1,id=String(n).padStart(2,'0'), b=basics[i]
- const [title,lead,lines,error,before,after,result,question,answer]=topics[i]
+ const [title,lead,lines,error,before,after,result,question,answer,labels]=topics[i]
  const [compare,explain,conclusion]=concepts[i]
  const cases=b.cases.map(formatCase)
  const rows=comparisons[i]
@@ -90,7 +90,8 @@ for(const [i,p] of practice.entries()){
  add(mapKey(n),'Схема',diagram.title,diagram.lead,{type:'diagram',lesson:n,controls:diagram.controls,trace:diagram.trace},
   diagram.notes,diagram.question,diagram.answer)
  add(9,'Сравнение',compare,explain,table(...rows),conclusion,question,answer)
- add(5,'Ошибка',error,lead,{type:'fix',name:'Фрагменты конфигурации',before,after,result},conclusion,...errors[i])
+ add(5,'Ошибка',error,lead,{type:'fix',name:labels?'GET /api/rooms':'Фрагменты конфигурации',before,after,result,
+  labels:labels?.map((label,j)=>label+' · 200 blue '+rows[j+1][2])},conclusion,...errors[i])
  add(7,'Вопрос','Проверь себя',explain,
   {type:'reason',sentences:b.detail.split(/(?<=[.!?]) (?=[А-ЯЁA-Z])/u)},conclusion,...b.transfer)
  add(8,'Практика','Задание '+id,p.goal,code('Свой запрос в редакторе',p.probe),

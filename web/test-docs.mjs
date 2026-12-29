@@ -123,9 +123,21 @@ try {
      }
     }
    }
-   if(page.lesson===6||page.lesson===8){
+   if(page.lesson===6){
     button(1,1).click()
-    assert.equal(picked(),page.lesson===6?'404':'/rooms')
+    assert.equal(picked(),'404')
+   }
+   if(page.lesson===8){
+    for(const [request,rest] of ['rooms','','rooms?x=1'].entries()){
+     button(0,request).click()
+     for(const [variant,suffix] of ['','/','/b/'].entries()){
+      button(1,variant).click()
+      const path=(suffix||'/api/')+rest
+      assert.equal(picked(),path)
+      assert.equal(d.querySelector('.map-row:last-child code').textContent,'proxy_pass http://127.0.0.1:9001'+suffix+';')
+      assert.ok(d.querySelector('.map-reason').textContent.includes('200 и текст «blue '+path+'»'))
+     }
+    }
    }
    $('vReset').click()
    assert.equal(picked(),first)

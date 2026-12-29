@@ -1,3 +1,4 @@
+import {comparisons} from './src/lesson-slides.js'
 import {diagramConfigs} from './diagram-configs.mjs'
 import {diagrams} from './src/diagrams.js'
 import {syntax} from './src/syntax.js'
@@ -28,7 +29,7 @@ const context=[
  'Фрагмент внутри server. Для проверки проследи перенос параметра floor у /map?floor=2.',
  'Фрагмент внутри server с корнем сайта, содержащим app.html и папку scripts. Подумай, что происходит при запросе /scripts/no.js.',
  'Фрагмент внутри server для сайта с файлом /srv/help/missing.html. Директива internal разрешает внутреннюю выдачу страницы.',
- 'Фрагмент внутри server. Сравни адрес назначения с минимальным примером. Изменился один символ после порта.',
+ '', // В уроке 8 сопоставляем обе записи сразу после примера.
  'Фрагмент внутри server. Служба /links/ в примере условная. Фактические значения удобнее увидеть на подготовленном /echo.',
  'Полная конфигурация примера. Добавляем участника к группе, которую используем в адресе назначения.',
  'Фрагмент внутри server. Предположим, что оба раздела существуют и возвращают успешные ответы.',
@@ -39,7 +40,7 @@ const context=[
 ]
 practice.forEach((p,i)=>{
  const id=String(i+1).padStart(2,'0'), b=basics[i]
- const [title,lead,lines,error,before,after,result,question,answer]=topics[i]
+ const [title,lead,lines,error,before,after,result,question,answer,labels]=topics[i]
  const starter=readFileSync('../starters/'+id+'/site.conf','utf8').trimEnd()
  const intro='Меняй только `work/'+id+'/site.conf`. Отдельных аргументов у файла нет. Клиент стенда сам отправит запросы. По умолчанию он использует GET по HTTP на порту 8080 с именем campus.test. Значения переменных Nginx берёт из текущего запроса и соединения.'
  const own=[
@@ -70,6 +71,20 @@ practice.forEach((p,i)=>{
   '### Минимальный пример',b.intro,
   'Полный текст учебного файла. Его можно запустить отдельно командой `./lab example '+(i+1)+'` из папки NginxLab. Здесь ./ означает текущую папку, lab запускает тренажёр, example выбирает опыт, последнее число указывает урок. Эта команда не меняет работу и отметки.',
   code(examples[i].config),b.notes,
+  ...(i===7?[
+   '### Что меняет слеш после порта',
+   'Обе записи `proxy_pass` допустимы. Сравни строку 4 в блоке `location /api/` для одного запроса `GET /api/rooms`.',
+   '**'+labels[0]+'**',code(before),
+   'Nginx передаёт весь путь `/api/rooms`.',
+   '**'+labels[1]+'**',code(after),
+   'Слеш после порта задаёт путь `/`. Nginx заменяет им начало `/api/`, которое совпало с `location`. Остаток `rooms` сохраняется.',
+   ['| Конец адреса | Как получается путь | Ответ стенда |','|---|---|---|',
+    ...comparisons[i].slice(1).map(([end,rule,path])=>'| `'+end+'` | '+rule+' | `200 blue '+path+'` |')].join('\n'),
+   'Параметры запроса сохраняются. В первом запросе задания со слешем после порта путь `/api/rooms?day=mon` превратится в `/rooms?day=mon`.',
+   '### '+error,
+   'Приложение с единственным маршрутом `/rooms` может ответить `404` на `/api/rooms`. Учебная служба `blue` возвращает `200` для обоих путей и показывает, что получила. Для первого запроса задания тренажёр ждёт `blue /rooms?day=mon`. Если в ответе останется `/api/`, проверка не пройдёт даже со статусом `200`.',
+   'В задании нажми кнопку **Схема запроса**. Оставь `/api/rooms` и меняй конец `proxy_pass`. Сравни строку 4 с путём в ответе `blue`.'
+  ]:[]),
   '### Как читать запись',...b.parts.map(([term,meaning])=>'- `'+term+'` '+meaning),
   b.detail,
   ...(i===2?[
@@ -81,9 +96,11 @@ practice.forEach((p,i)=>{
   '### Что происходит с запросом',
   ...b.cases.map((row,j)=>{const c=formatCase(row,j);return block('GET '+c.input+'\n'+c.output)+'\n\n'+c.reason}),
   ...breakdown,
-  '### '+title,lead,context[i],code(lines.map(r=>r[0]).join('\n')),
-  list(lines.map(([,explain])=>explain)),
-  '### Частая ошибка. '+error,'До исправления',code(before),'После исправления',code(after),result,
+  ...(i===7?[]:[
+   '### '+title,lead,context[i],code(lines.map(r=>r[0]).join('\n')),
+   list(lines.map(([,explain])=>explain)),
+   '### Частая ошибка. '+error,'До исправления',code(before),'После исправления',code(after),result
+  ]),
   '**Проверь себя.** '+question,'**Разбор.** '+answer,
   '**Другая задача.** '+b.transfer[0],'**Как рассуждать.** '+b.transfer[1],
   '## Практика','### Что подготовлено',p.setup,intro,'### Исходная заготовка',code(starter),

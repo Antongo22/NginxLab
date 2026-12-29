@@ -15,8 +15,8 @@ export function setupVisuals({icon,esc,formatCode,progress}){
     <pre>${v.text.split('\n').map((line,i)=>`<span class="v-line" data-line="${i+1}">${formatCode(line)}</span>`).join('')}</pre></div>`
    case 'fix':return `<div class="d-code v-fix">
     <div class="v-path">${esc(v.name)}</div>
-    <div class="v-wrong"><b>До исправления</b><pre>${formatCode(v.before)}</pre></div>
-    <div class="v-right"><b>После исправления</b><pre>${formatCode(v.after)}</pre></div>
+    <div class="v-wrong"><b>${esc(v.labels?.[0]??'До исправления')}</b><pre>${formatCode(v.before)}</pre></div>
+    <div class="v-right"><b>${esc(v.labels?.[1]??'После исправления')}</b><pre>${formatCode(v.after)}</pre></div>
     <div class="v-outcome">${icon(Check,19)}${esc(v.result)}</div></div>`
    case 'sample':return pane(esc(v.name),`<div class="v-body">
     <div class="v-pair">Вход ${choice('case',v.cases.map((row,i)=>[i,row.label]))}</div>

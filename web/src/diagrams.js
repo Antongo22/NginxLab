@@ -132,17 +132,20 @@ export const diagrams=[
 
  {
   title:'Что меняет один слеш?',
-  lead:'Префикс /api/ обозначает адреса для обмена данными между программами. Выбери путь клиента и сравни, какой путь получит служба blue.',
+  lead:'Сравни строку 4 со слешем после порта и без него. Обе записи допустимы. Какой вариант передаст приложению путь /rooms?',
   controls:[['Путь','/api/rooms','/api/','/api/rooms?x=1'],['Конец proxy_pass','…:9001','…:9001/','…:9001/b/']],
   trace([,i],[url,rule]){
-   const paths=[url,url.slice(4),'/b/'+url.slice(5)]
-   return {input:['laptop','Запрос',url],hub:['server','location /api/',rule],
+   const prefix='/api/', tail=url.slice(prefix.length)
+   const paths=[url,'/'+tail,'/b/'+tail]
+   const via=tail?prefix+' + '+tail:'Только '+prefix
+   const change=i===0?'Nginx сохраняет весь путь.':'Nginx заменяет «/api/» на «'+(i===1?'/':'/b/')+'».'
+   return {input:['laptop','Запрос',url],via,hub:['server','location /api/',rule],
     targets:paths.map((path,j)=>['app',['Без замены','Замена на /','Замена на /b/'][j],path]),branch:i,
-    reason:'Служба blue на порту 9001 получит GET '+paths[i]+'. Браузер по-прежнему видит '+url+'.'}
+    reason:change+' Стенд вернёт 200 и текст «blue '+paths[i]+'».'}
   },
-  notes:'В этом location путь после порта заменяет совпавшее начало /api/. Без пути в proxy_pass служба получает исходный адрес. Параметры запроса сохраняются.',
-  question:'Как оставить префикс /api/ у запроса к службе?',
-  answer:'Завершить адрес в proxy_pass номером порта.'
+  notes:'На стенде blue возвращает 200 и показывает полученный путь. Тренажёр сверяет этот путь с заданием. Если приложение знает только /rooms, оно может ответить 404 на запрос к /api/rooms.',
+  question:'Какой путь получит blue для /api/rooms, если оставить только порт?',
+  answer:'Приложение получит /api/rooms целиком. В proxy_pass нет пути для замены.'
  },
  {
   title:'Какой Host увидит /echo?',

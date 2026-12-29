@@ -338,20 +338,20 @@
     }
   },
   {
-    "config": "server {\n    listen 8080;\n    location /v1/ {\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
-    "extended": "server {\n    listen 8080;\n    location /v1/ {\n        proxy_pass http://127.0.0.1:9001/;\n    }\n}",
+    "config": "server {\n    listen 8080;\n    location /api/ {\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
+    "extended": "server {\n    listen 8080;\n    location /api/ {\n        proxy_pass http://127.0.0.1:9001/;\n    }\n}",
     "cases": [
       [
-        "/v1/items",
+        "/api/rooms",
         200,
-        "blue /v1/items",
-        "В адресе назначения нет пути."
+        "blue /api/rooms",
+        "Здесь proxy_pass сохраняет весь путь, включая /api/."
       ],
       [
-        "/v1/items?x=3",
+        "/api/rooms?x=1",
         200,
-        "blue /v1/items?x=3",
-        "Запрос сохранил параметры."
+        "blue /api/rooms?x=1",
+        "Параметр x=1 тоже дошёл до приложения."
       ]
     ],
     "syntax": {
