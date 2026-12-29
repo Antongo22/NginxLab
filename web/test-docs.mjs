@@ -21,6 +21,9 @@ try {
  assert.equal(lessonPlan.reduce((s,p)=>s+p.minutes,0),90)
  assert.equal(new Set(full.map(address)).size,full.length)
  assert.equal(full.filter(p=>p.visual.type==='sample').length,15)
+ assert.equal(full.filter(p=>p.visual.type==='syntax').length,15)
+ let copied=''
+ Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async text=>{copied=text}}})
  for(const s of sections)assert.equal(s.slides.split(' ').length,s.pace.length)
  $('openDocs').click()
  for(const page of full){
@@ -30,6 +33,24 @@ try {
   $('docReveal').click()
   assert.equal($('docAnswer').hidden,false)
   $('docReveal').click()
+  if(page.visual.type==='syntax'){
+   assert.ok($('docTopic').textContent.startsWith('Урок '+page.id))
+   const {text,rows,run,out}=page.visual
+   assert.equal($('syntaxCode').hidden,true)
+   assert.equal($('syntaxTable').querySelectorAll('tr').length,rows.length)
+   $('syntaxExample').click()
+   assert.equal($('syntaxTable').hidden,true)
+   assert.equal($('syntaxCode').hidden,false)
+   assert.equal($('syntaxExample').getAttribute('aria-pressed'),'true')
+   assert.equal($('syntaxCode').querySelector('pre').textContent,text)
+   assert.equal($('syntaxCode').querySelector('pre:last-child').textContent,out)
+   assert.ok($('syntaxCode').textContent.includes(run))
+   $('docCopy').click()
+   assert.equal(copied,text)
+   $('syntaxExplain').click()
+   assert.equal($('syntaxTable').hidden,false)
+   assert.equal($('syntaxCode').hidden,true)
+  }
   if(page.visual.type==='walk'){
    const lines=page.visual.text.split('\n')
    for(let i=1;i<=lines.length;i++){
@@ -63,6 +84,12 @@ try {
  $('docClass').click()
  for(const page of lessonPlan){
   assert.equal($('slideTitle').textContent,page.title)
+  const hash=w.location.hash
+  $('docQuickSyntax').click()
+  assert.ok($('syntaxTable'))
+  assert.match(w.location.hash,new RegExp('/'+String(page.lesson).padStart(2,'0')+'/11$'))
+  $('docClass').click()
+  assert.equal(w.location.hash,hash)
   $('docDeep').click()
   $('docClass').click()
   assert.equal($('slideTitle').textContent,page.title)

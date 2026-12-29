@@ -1,3 +1,4 @@
+import {syntax} from './syntax.js'
 import {slide,flow,table,code,demo} from './slide.js'
 import {practice} from './course.js'
 import {topics} from './topics.js'
@@ -71,10 +72,14 @@ for(const [i,p] of practice.entries()){
  add(1,'Задача',b.title,p.goal,
   flow(['laptop','Вход',p.input.split('\n')[0]],['server','Работа сервера',b.title],['check','Первый ориентир',p.output.split('\n')[0]]),
   b.idea,'Что уже подготовлено для упражнения?',p.setup)
- add(3,'Пример',b.title,b.idea,simple,embedded?'Фрагмент помещён в server с listen 8080. '+b.notes:b.notes,
+ add(3,'Пример',b.title,b.intro,simple,embedded?'Фрагмент помещён в server с listen 8080. '+b.notes:b.notes,
   'Какой результат даст первый запрос примера?',minimal.input+' — '+minimal.output+'. '+minimal.reason)
  add(2,'Запись','Как устроено правило',b.idea,table(['Часть записи','Что она означает'],...b.parts),
   b.notes,'Как прочитать запись '+b.parts[0][0]+'?',b.parts[0][1])
+ const s=syntax[i]
+ add(11,'Синтаксис',s.title,s.lead,
+  {type:'syntax',rows:[['Запись','Как читать'],...s.rows],text:s.code,run:s.run,out:s.out},
+  s.note,s.question,s.answer)
  add(4,'Строки',title,lead,{type:'walk',name:lines[0][0].match(/^(server |upstream |limit_req_zone )/)?'Пример site.conf':'Фрагмент внутри server',text:lines.map(row=>row[0]).join('\n'),steps:lines.map((row,j)=>[j+1,j+1,row[1]])},
   conclusion,question,answer)
  add(6,'Опыт',n===3?'Выбор сайта по имени':n===9?'Что увидит /echo':n===13?'Повтор после паузы':'Что получит клиент','Выбирай входные данные для минимального примера. Команда над результатом повторит всю серию в терминале.',

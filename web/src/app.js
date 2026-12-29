@@ -169,10 +169,12 @@ function renderReading(){
  const labels=['Задание','Теория','Подсказка']
  html('tabs',labels.map((l,i)=>`<button class="${tab===i?'on':''}">${icon([ListChecks,BookOpen,Lightbulb][i],17)}${l}</button>`).join(''))
  Array.from($('tabs').children).forEach((btn,i)=>btn.onclick=()=>{tab=i;renderReading()})
+ const syntaxLink='<button id="docSyntax" class="secondary">'+icon(Code2,16)+'Разбор синтаксиса</button>'
  if(tab===0){
   html('reading',`<p class="summary">${md.renderInline(summary)}</p>
     <div class="lesson-links">
      <button id="study" class="secondary">Сначала разберёмся</button>
+     ${syntaxLink}
      <button id="docExample">${icon(BookOpenText,16)}Пример по шагам</button>
      <button id="docMistake">${icon(Lightbulb,16)}Частая ошибка</button>
     </div>
@@ -188,11 +190,11 @@ function renderReading(){
   click('docExample',()=>docs.example(n,4))
   click('docMistake',()=>docs.example(n,5))
  }else if(tab===1){
-  html('reading',md.render(theory)+'<button class="secondary" id="toTask">К заданию</button>')
+  html('reading',syntaxLink+md.render(theory)+'<button class="secondary" id="toTask">К заданию</button>')
   click('toTask',()=>{tab=0;renderReading()})
  }
  else {
-  html('reading',`<h2>Подсказка к уроку ${num(n)}</h2>${md.render(hint)}`)
+  html('reading',`<h2>Подсказка к уроку ${num(n)}</h2>${syntaxLink}${md.render(hint)}`)
   if(lab.hasSolution){
    const next=$('reading').querySelector('p:last-child > a:only-child')?.parentElement
    const button=`<p><button class="secondary" id="answer" aria-haspopup="dialog">${icon(Code2)}Показать решение</button></p>`
@@ -201,6 +203,7 @@ function renderReading(){
    click('answer',showAnswer)
   }
  }
+ click('docSyntax',()=>docs.example(n,11))
  enhance($('reading'));$('reading').scrollTop=0
 }
 async function showAnswer(){
@@ -213,7 +216,9 @@ async function showAnswer(){
   const target=practice[n-1].why+' Пример запустится в новом контейнере.'
   modal('Решение · '+course[n-1][0],`<p>Сравни пример со своим кодом. Для зачёта вернись в редактор и нажми «Проверить».</p>
    ${code}<p>${target} Твой код в редакторе сохранится.</p>
+   <button class="secondary" id="answerSyntax">${icon(Code2,16)}Разбор синтаксиса</button>
    <button class="primary" id="demo">${icon(Play,16)}Запустить пример</button>`)
+  click('answerSyntax',()=>{close();docs.example(n,11)})
   click('demo',()=>{close();start('demo')})
  }finally{button.disabled=false}
 }

@@ -28,7 +28,11 @@ class LabTests(unittest.TestCase):
                     file = root/"work"/n/"site.conf"
                     shutil.copy(root/"starters"/n/file.name, file)
                     self.assertIn("Пример совпал", cli("example", n))
-                    extended = read_example(n)["extended"]
+                    lesson = read_example(n)
+                    self.assertEqual(cli("syntax", n).split("✓ Синтаксис верный\n")[-1].strip(),
+                                     lesson["syntax"]["out"])
+                    self.assertFalse((root/"sandbox"/n/"last.txt").exists())
+                    extended = lesson["extended"]
                     if n == "14":
                         extended = extended.replace("/certs/demo.", "/tmp/lab.")
                     execute(extended.encode(), [], syntax=True)

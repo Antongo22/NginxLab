@@ -105,6 +105,16 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
  function visual(v){
   const widget=visuals.html(v)
   if(widget)return widget
+  if(v.type==='syntax')return `<div class="v-choices syntax-tabs">
+    <button aria-pressed="true" aria-controls="syntaxTable" id="syntaxExplain">Разбор</button>
+    <button aria-pressed="false" aria-controls="syntaxCode" id="syntaxExample">Код и вывод</button>
+   </div>
+   <div id="syntaxTable">${visual({type:'table',rows:v.rows})}</div>
+   <div class="d-code" id="syntaxCode" hidden>
+    <div class="d-caption">${icon(FileText,17)}site.conf ${compact('docCopy',Copy,'Скопировать код примера')}</div>
+    <pre>${formatCode(v.text)}</pre>
+    <div class="d-out">${icon(SquareTerminal,16)} ${esc(v.run)}</div><pre>${esc(v.out)}</pre>
+   </div>`
   if(v.type==='flow')return `<ol class="d-flow">${v.steps.map(([symbol,name,detail])=>
    `<li><div>${icon(symbols[symbol],26)}</div><span><b>${esc(name)}</b><small>${esc(detail)}</small></span></li>`).join('')}</ol>`
   if(v.type==='table')return `<div class="d-table"><table>${v.rows.map((row,i)=>{
@@ -126,8 +136,8 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
     const part=sections[page.block]
     return (lessonPlan[i-1]?.block!==page.block?`<h3>${part.title} · ${part.minutes} мин</h3>`:'')+
      `<button data-pos="${i}"><span>${num(i+1)}</span>${esc(page.title)}</button>`
-   }).join(''):chapters.map(({title,id,section},i)=>(section?`<h3>${section}</h3>`:'')+
-    `<button data-topic="${id}"><span>${num(i+1)}</span>${esc(title)}</button>`).join('')
+   }).join(''):chapters.map(({title,id,section})=>(section?`<h3>${section}</h3>`:'')+
+    `<button data-topic="${id}"><span>${/^\d+$/.test(id)?id:"·"}</span>${esc(title)}</button>`).join('')
   }
   for(const el of $('docTopics').querySelectorAll('button')){
    const active=paced()?+el.dataset.pos===pos:el.dataset.topic===item.id
@@ -135,8 +145,9 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   }
   const group=full.filter(p=>p.id===item.id)
   $('docTopic').innerHTML=paced()?`<span>Блок ${item.block+1} / ${sections.length}</span> ${esc(sections[item.block].title)}`:
-   `<span>Тема ${num(item.chapter+1)}</span> ${esc(chapter().title)}`
+   `<span>${/^\d+$/.test(item.id)?'Урок '+item.id:'Курс'}</span> ${esc(chapter().title)}`
   $('docSteps').innerHTML=paced()?`<span class="d-time">${icon(Clock3,16)} ${item.minutes} мин на слайд</span>
+   <button id="docQuickSyntax">Синтаксис</button>
    <button id="docDeep">Вся тема ${icon(ArrowRight,15)}</button>`:
    group.map(page=>`<button data-step="${page.key}" aria-current="${page===item?'step':'false'}">${page.tab}</button>`).join('')
   $('docClass').innerHTML=paced()?icon(BookOpenText,17)+'<span>Все темы</span>':
@@ -152,6 +163,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   $('docPresent').setAttribute('aria-label',presentLabel)
   $('docStepKeys').hidden=!['scene','walk','sample','reason'].includes(item.visual.type)
   root.querySelector('.d-breadcrumb').textContent=paced()?'Лекция · 90 мин':'Документация'
+  if($('docQuickSyntax'))$('docQuickSyntax').onclick=()=>expandTopic(show,num(item.lesson),11)
   if($('docDeep'))$('docDeep').onclick=()=>expandTopic(show)
   return paced()?chapter().title+' · '+item.tab:item.tab+' · '+num(group.indexOf(item)+1)+' / '+num(group.length)
  }
@@ -178,6 +190,17 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
     <p id="docAnswer" hidden>${esc(item.answer)}</p>
    </div>`
   visuals.attach(item.visual,lesson=>exit(true,lesson))
+  if(item.visual.type==='syntax'){
+   $('docPage').querySelector('.d-copy').append($('docNotes'))
+   function switchView(code){
+    $('syntaxTable').hidden=code
+    $('syntaxCode').hidden=!code
+    $('syntaxExplain').setAttribute('aria-pressed',!code)
+    $('syntaxExample').setAttribute('aria-pressed',code)
+   }
+   $('syntaxExplain').onclick=()=>switchView(false)
+   $('syntaxExample').onclick=()=>switchView(true)
+  }
   $('docReveal').title='Показать или скрыть ответ (A)'
   $('docReveal').onclick=toggleAnswer
   if($('docCopy'))$('docCopy').onclick=async e=>{
@@ -268,9 +291,9 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   const idx=full.findIndex(p=>p.id===id&&p.key===key)
   display(full,idx<0?0:idx,present,push)
  }
- function expandTopic(present){
+ function expandTopic(present,id=entry().id,key=entry().key){
   detour={pos,show}
-  openFull(entry().id,entry().key,present)
+  openFull(id,key,present)
  }
  function fromURL(){
   const plan=/^#(class|plan)(?:\/(\d+))?$/.exec(location.hash)

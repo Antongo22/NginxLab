@@ -150,3 +150,23 @@
  .presenting .v-stage{margin-top:10px;padding-top:10px}
  .presenting #docReveal{padding:10px 14px;font-size:15px}
 }
+
+#docSteps #docQuickSyntax{border:1px solid var(--border);color:var(--blue)}
+.syntax-tabs{margin-bottom:10px}
+#syntaxTable td:first-child{width:34%;font:550 .95em/1.35 var(--mono);overflow-wrap:anywhere}
+#syntaxCode .d-out{font-family:var(--mono);overflow-wrap:anywhere}
+#syntaxCode .d-out svg{vertical-align:middle}
+.d-copy #docNotes{margin:1em 0 0}
+@media(min-width:950px) and (max-height:820px){
+ .presenting #syntaxCode pre{font-size:15px;line-height:1.28;padding:9px 14px}
+ .presenting #syntaxCode .d-out{padding:9px 14px 0}
+ .presenting #syntaxCode .d-caption{padding-block:3px}
+ .presenting #syntaxTable td,.presenting #syntaxTable th{padding:6px 10px}
+}
+@media(min-width:950px) and (max-height:820px){
+ #docs:not(.presenting) .d-slide:has(.syntax-tabs){padding:12px 2.5cqw;gap:2.5cqw}
+ #docs:not(.presenting) .d-slide:has(.syntax-tabs) #slideTitle{font-size:29px;hyphens:none}
+ #docs:not(.presenting) .d-slide:has(.syntax-tabs) p{font-size:15px;line-height:1.35}
+ #docs:not(.presenting) #syntaxCode pre{padding:10px;font-size:13px;line-height:1.35}
+ #docs:not(.presenting) #syntaxTable td,#docs:not(.presenting) #syntaxTable th{padding:7px 9px}
+}

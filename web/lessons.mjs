@@ -1,8 +1,9 @@
+import {syntax} from './src/syntax.js'
 import {practice} from './src/course.js'
 import {reading} from './src/reading.js'
 import {topics} from './src/topics.js'
 import {basics} from './src/basics.js'
-import {examples,formatCase} from './src/examples.js'
+import {examples,formatCase,requestAddress} from './src/examples.js'
 import {writeFileSync,readFileSync} from 'node:fs'
 
 const block=(text,lang='text')=>['```'+lang,text,'```'].join('\n')
@@ -48,15 +49,29 @@ practice.forEach((p,i)=>{
   '### Что сохранится',
   'Редактор сохраняет текущий site.conf. После успешного обмена вкладка **Ответы** показывает данные из `sandbox/'+id+'/last.txt`. Новый запуск создаёт чистый контейнер и заменяет этот отчёт. При ошибке до обмена может остаться предыдущий отчёт. Создавать файлы вручную не нужно. После изменения зачтённого файла повтори проверку.'
  ].join('\n\n')
+ const s=syntax[i]
+ const breakdown=[
+  '### Разбор синтаксиса. '+s.title,s.lead,
+  ['| Запись | Как читать |','|---|---|',...s.rows.map(([token,meaning])=>'| `'+token+'` | '+meaning+' |')].join('\n'),
+  'Прочитай отдельный пример. Стенд уже хранит эту конфигурацию, переписывать свой файл не нужно.',
+  code(s.code),
+  'Предскажи статус и результат для каждого запроса по порядку.',
+  block(s.cases.map(c=>'GET '+requestAddress(c.path,c)).join('\n')),
+  'В терминале из папки NginxLab выполни команду ниже. Параметр syntax выбирает разбор, число указывает урок. Твоя работа и прогресс сохранятся.',
+  block(s.run,'bash'),
+  'В конце вывода слева указан запрос, затем статус и важные для примера данные ответа.',
+  block(s.out),s.note,'**Вопрос по записи.** '+s.question,'**Объяснение.** '+s.answer
+ ]
  const text=[
   '# '+id+'. '+p.label, p.goal,p.minutes+' мин · [site.conf](../work/'+id+'/site.conf)',
   '## Теория',i===0?first:'', '### '+b.title,b.idea,
-  '### Минимальный пример',
+  '### Минимальный пример',b.intro,
   'Полный текст учебного файла. Его можно запустить отдельно командой `./lab example '+(i+1)+'` из папки NginxLab. Здесь ./ означает текущую папку, lab запускает тренажёр, example выбирает опыт, последнее число указывает урок. Эта команда не меняет работу и отметки.',
   code(examples[i].config),b.notes,
   '### Как читать запись',...b.parts.map(([term,meaning])=>'- `'+term+'` '+meaning),
   b.detail,'### Что происходит с запросом',
   ...b.cases.map((row,j)=>{const c=formatCase(row,j);return block('GET '+c.input+'\n'+c.output)+'\n\n'+c.reason}),
+  ...breakdown,
   '### '+title,lead,context[i],code(lines.map(r=>r[0]).join('\n')),
   list(lines.map(([,explain])=>explain)),
   '### Частая ошибка. '+error,'До исправления',code(before),'После исправления',code(after),result,
@@ -69,4 +84,7 @@ practice.forEach((p,i)=>{
  ].filter(Boolean).join('\n\n')+'\n'
  writeFileSync('../lessons/'+id+'.md',text)
 })
-writeFileSync('../examples/requests.json',JSON.stringify(examples,null,2)+'\n')
+writeFileSync('../examples/requests.json',JSON.stringify(examples.map((example,i)=>{
+ const {code:config,cases,out}=syntax[i]
+ return {...example,syntax:{config,cases,out}}
+}),null,2)+'\n')

@@ -46,6 +46,11 @@ try{
     measure()
     el('docReveal').click()
     measure()
+    if(el('syntaxExample')){
+     el('syntaxExample').click()
+     measure()
+     el('syntaxExplain').click()
+    }
     for(const choice of document.querySelectorAll('[data-frame],[data-case],[data-rule],[data-url],[data-reason]')){
      choice.click()
      measure()

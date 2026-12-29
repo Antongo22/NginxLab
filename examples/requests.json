@@ -21,7 +21,21 @@
         "hi",
         "Пока нет отдельного правила для вложенного пути."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    location = /ping {  # проверка\n        return 200 \"web ok\";\n    }\n    location / { return 404; }\n}",
+      "cases": [
+        {
+          "path": "/ping",
+          "body": "web ok"
+        },
+        {
+          "path": "/ping/",
+          "status": 404
+        }
+      ],
+      "out": "GET /ping  200  web ok\nGET /ping/  404"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    root /tmp/site;\n}",
@@ -45,7 +59,21 @@
         "",
         "В выбранном каталоге файла нет."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    root /tmp/site;\n    index absent.html index.html;\n}",
+      "cases": [
+        {
+          "path": "/",
+          "body": "<h1>Campus 305</h1>"
+        },
+        {
+          "path": "/lost.html",
+          "body": "Campus: page missing"
+        }
+      ],
+      "out": "GET /  200  <h1>Campus 305</h1>\nGET /lost.html  200  Campus: page missing"
+    }
   },
   {
     "config": "server {\n    listen 8080 default_server;\n    return 404;\n}\nserver {\n    listen 8080;\n    server_name img.test;\n    return 200 \"images\";\n}",
@@ -78,7 +106,23 @@
           "host": "img.test"
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080 default_server;\n    return 404;\n}\nserver {\n    listen 8080;\n    server_name img.test cdn.test;\n    return 200 \"site=$host\";\n}",
+      "cases": [
+        {
+          "host": "cdn.test",
+          "path": "/",
+          "body": "site=cdn.test"
+        },
+        {
+          "host": "no.test",
+          "path": "/",
+          "status": 404
+        }
+      ],
+      "out": "GET cdn.test/  200  site=cdn.test\nGET no.test/  404"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    location /pub/ {\n        alias /tmp/files/;\n    }\n}",
@@ -102,7 +146,21 @@
         "",
         "Путь составлен, но bad.txt не существует."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    location /static/ {\n        alias /tmp/site/assets/;\n    }\n    location / { return 404; }\n}",
+      "cases": [
+        {
+          "path": "/static/app.css",
+          "body": "body { color: teal; }"
+        },
+        {
+          "path": "/staticx/app.css",
+          "status": 404
+        }
+      ],
+      "out": "GET /static/app.css  200  body { color: teal; }\nGET /staticx/app.css  404"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    return 302 https://campus.test/help;\n}",
@@ -128,7 +186,27 @@
           "location": "https://campus.test/help"
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    return 302 https://go.test/to$is_args$args;\n}",
+      "cases": [
+        {
+          "path": "/a?x=1&y=2",
+          "status": 302,
+          "headers": {
+            "location": "https://go.test/to?x=1&y=2"
+          }
+        },
+        {
+          "path": "/a",
+          "status": 302,
+          "headers": {
+            "location": "https://go.test/to"
+          }
+        }
+      ],
+      "out": "GET /a?x=1&y=2  302  location: https://go.test/to?x=1&y=2\nGET /a  302  location: https://go.test/to"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    root /tmp/site;\n    location / {\n        try_files $uri =404;\n    }\n}",
@@ -152,7 +230,21 @@
         "<h1>Campus 305</h1>",
         "Файл интерфейса можно прочитать напрямую."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    root /tmp/site;\n    location = /pic { return 200 \"picture\"; }\n    location / {\n        try_files $uri /lost.html =404;\n    }\n}",
+      "cases": [
+        {
+          "path": "/pic",
+          "body": "picture"
+        },
+        {
+          "path": "/x?a=1",
+          "body": "Campus: page missing"
+        }
+      ],
+      "out": "GET /pic  200  picture\nGET /x?a=1  200  Campus: page missing"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 /index.html;\n}",
@@ -170,7 +262,22 @@
         "<h1>Campus 305</h1>",
         "Прямой запрос нашёл файл. Тело то же, статус другой."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 =410 /lost.html;\n    location = /lost.html { internal; }\n}",
+      "cases": [
+        {
+          "path": "/retired",
+          "status": 410,
+          "body": "Campus: page missing"
+        },
+        {
+          "path": "/index.html",
+          "body": "<h1>Campus 305</h1>"
+        }
+      ],
+      "out": "GET /retired  410  Campus: page missing\nGET /index.html  200  <h1>Campus 305</h1>"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    location /v1/ {\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
@@ -188,7 +295,21 @@
         "blue /v1/items?x=3",
         "Запрос сохранил параметры."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    location /v2/ {\n        proxy_pass http://127.0.0.1:9002/base/;\n    }\n}",
+      "cases": [
+        {
+          "path": "/v2/a?n=1",
+          "body": "green /base/a?n=1"
+        },
+        {
+          "path": "/v2/",
+          "body": "green /base/"
+        }
+      ],
+      "out": "GET /v2/a?n=1  200  green /base/a?n=1\nGET /v2/  200  green /base/"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host $host;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
@@ -212,7 +333,18 @@
           "host": "img.test"
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host fixed.test;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
+      "cases": [
+        {
+          "path": "/echo",
+          "host": "demo.test",
+          "body": "host=fixed.test ip=127.0.0.1 scheme=http"
+        }
+      ],
+      "out": "GET demo.test/echo  200  host=fixed.test ip=127.0.0.1 scheme=http"
+    }
   },
   {
     "config": "upstream images {\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://images; }\n}",
@@ -230,7 +362,25 @@
         "green /b",
         "Изменился путь, выбор узла остался тем же."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "upstream pool {\n    server 127.0.0.1:9001 weight=2;\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://pool; }\n}",
+      "cases": [
+        {
+          "path": "/a",
+          "body": "blue /a"
+        },
+        {
+          "path": "/b",
+          "body": "green /b"
+        },
+        {
+          "path": "/c",
+          "body": "blue /c"
+        }
+      ],
+      "out": "GET /a  200  blue /a\nGET /b  200  green /b\nGET /c  200  blue /c"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    root /tmp/site;\n    add_header Cache-Control \"max-age=120\";\n}",
@@ -256,7 +406,27 @@
           "cache-control": null
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    location /a {\n        add_header X-Mode \"read only\" always;\n        return 404;\n    }\n    location /b {\n        add_header X-Mode \"read only\";\n        return 404;\n    }\n}",
+      "cases": [
+        {
+          "path": "/a",
+          "status": 404,
+          "headers": {
+            "x-mode": "read only"
+          }
+        },
+        {
+          "path": "/b",
+          "status": 404,
+          "headers": {
+            "x-mode": null
+          }
+        }
+      ],
+      "out": "GET /a  404  x-mode: read only\nGET /b  404  без x-mode"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n}",
@@ -284,7 +454,27 @@
           "content-encoding": null
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n    gzip_min_length 256;\n    gzip_vary on;\n}",
+      "cases": [
+        {
+          "path": "/small.txt",
+          "gzip": true,
+          "headers": {
+            "content-encoding": null
+          }
+        },
+        {
+          "path": "/limit.txt",
+          "gzip": true,
+          "headers": {
+            "content-encoding": "gzip"
+          }
+        }
+      ],
+      "out": "GET /small.txt  200  без content-encoding\nGET /limit.txt  200  content-encoding: gzip"
+    }
   },
   {
     "config": "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n}",
@@ -311,7 +501,20 @@
           "pause": 1.05
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "limit_req_zone $binary_remote_addr zone=hits:1m rate=6r/m;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=hits;\n    limit_req_status 429;\n}",
+      "cases": [
+        {
+          "path": "/index.html"
+        },
+        {
+          "path": "/lost.html",
+          "status": 429
+        }
+      ],
+      "out": "GET /index.html  200\nGET /lost.html  429"
+    }
   },
   {
     "config": "server {\n    listen 8443 ssl;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    return 200 \"ready\";\n}",
@@ -335,7 +538,18 @@
           "tls": true
         }
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8443 ssl;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    return 200 \"$scheme $request_uri\";\n}",
+      "cases": [
+        {
+          "path": "/read?p=1",
+          "tls": true,
+          "body": "https /read?p=1"
+        }
+      ],
+      "out": "GET /read?p=1  200  https /read?p=1"
+    }
   },
   {
     "config": "server {\n    listen 8080;\n    root /tmp/site;\n    location /assets/ {\n        deny all;\n    }\n}",
@@ -359,6 +573,20 @@
         "<h1>Campus 305</h1>",
         "Запрос за пределами закрытого раздела проходит."
       ]
-    ]
+    ],
+    "syntax": {
+      "config": "server {\n    listen 8080;\n    root /tmp/site;\n    location /assets/ {\n        allow 127.0.0.1;\n        deny all;\n    }\n    location / { deny all; }\n}",
+      "cases": [
+        {
+          "path": "/assets/app.css",
+          "body": "body { color: teal; }"
+        },
+        {
+          "path": "/index.html",
+          "status": 403
+        }
+      ],
+      "out": "GET /assets/app.css  200  body { color: teal; }\nGET /index.html  403"
+    }
   }
 ]
