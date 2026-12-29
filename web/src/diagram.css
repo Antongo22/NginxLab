@@ -60,7 +60,6 @@
  .presenting .map-tree[data-count="5"] .map-target span,.presenting .map-dns+.map-tree[data-count="3"] .map-target span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:.45em}
  .presenting .map-tree[data-count="5"] .map-target b,.presenting .map-dns+.map-tree[data-count="3"] .map-target b{margin:0}
  .presenting .map-tree[data-count="5"] .map-target,.presenting .map-dns+.map-tree .map-target{padding:.32em .6em}
- .presenting .map-dns+.map-tree{min-height:9em}
  .presenting .map-dns+.map-tree .map-hop{font-size:14px}
  .presenting .map-dns+.map-tree .map-hop code{letter-spacing:-.4px}
 }
@@ -74,4 +73,55 @@
  .map-target[aria-current]>svg:last-child{display:none}
  .map-node>svg:first-child{width:1.4em;height:1.4em}
  .map-hop{font-size:12px;gap:0}
+}
+
+.map-top{gap:.65em}
+#mapConfigOpen{margin-left:auto;background:var(--light);color:var(--blue);font:600 .9em var(--mono);padding:.38em .7em}
+#mapConfigOpen:hover{box-shadow:inset 0 0 0 1px var(--blue)}
+.map-lines.d-code{margin-top:.52em;padding:.45em 0;border-radius:.65em;border-left:4px solid var(--blue);box-shadow:none}
+.map-row{display:flex;gap:.8em;align-items:baseline;padding:.1em .88em .1em 0;font-size:.94em}
+.map-row code,.map-num{font:500 1em/1.35 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.map-num{width:2.5em;text-align:right;color:#7ce6c2;flex-shrink:0;user-select:none}
+.map-note{margin-left:auto;font-size:.88em;color:#b8cce8;text-align:right}
+.map-skip{border-left:3px solid var(--accent);padding-left:.8em;color:var(--accent);font-weight:550}
+.map-live .map-reason{border:0;min-height:0;padding:0;margin-top:.54em}
+#mapConfigDialog{width:min(92vw,840px);max-width:92vw;max-height:92dvh}
+#mapConfigDialog[open]{display:flex;flex-direction:column}
+#mapConfigDialog .d-code{border-radius:0;overflow:auto;position:relative;box-shadow:none}
+#mapConfigDialog pre{padding:.75em 0;font:500 clamp(13px,1.3vw,19px)/1.44 var(--mono)}
+#mapConfigDialog .v-line{cursor:text}
+#mapConfigDialog p{margin:0;padding:14px 22px;color:var(--ink);font-size:clamp(14px,1.4vw,18px);line-height:1.4}
+@media(min-width:950px) and (max-height:820px){
+ .presenting .map-live{padding:.42em .8em .6em}
+ .presenting .map-lines.d-code{padding:.27em 0;margin-top:.32em}
+ .presenting .map-row{font-size:15px}
+ .presenting .map-live .map-reason{margin-top:.36em}
+ .presenting .map-tree{min-height:8.6em}
+ .presenting .map-dns+.map-tree{min-height:8em}
+ .presenting .map-tree[data-count="5"] .map-target,.presenting .map-dns+.map-tree .map-target{padding-block:.21em;margin-block:.16em}
+ .presenting .map-dns+.map-tree .map-hub{padding-block:.4em}
+ .presenting .map-end{min-height:7em}
+}
+@container(max-width:500px){
+ .map-row{display:grid;grid-template-columns:2em minmax(0,1fr);gap:3px 8px;padding:.2em .5em}
+ .map-num{width:auto}
+ .map-note{grid-column:2;margin:0;text-align:left}
+ .map-top{padding:.5em;gap:.35em;flex-wrap:wrap}
+}
+@media(min-width:950px) and (min-height:821px){
+ .presenting #docPage:has(.request-map){--v-size:clamp(16px,min(1.46cqw,2.1dvh),26px)}
+ .presenting .d-slide:has(.request-map){padding:1dvh 1.2cqw}
+ .presenting .d-slide:has(.request-map) #slideTitle{font-size:min(3cqw,4.7dvh)}
+ .presenting .map-live{padding:.52em .9em}
+ .presenting .map-top{padding-block:.27em}
+ .presenting .map-target{padding:.4em .65em;margin:.2em 0}
+ .presenting .map-tree{min-height:8.7em}
+ .presenting .map-dns{padding-bottom:.45em}
+ .presenting .map-dns+.map-tree .map-hop{font-size:.82em;letter-spacing:-.03em}
+ .presenting .map-lines.d-code{padding:.35em 0;margin-top:.35em}
+ .presenting .map-dns+.map-tree[data-count="3"] .map-target span,.presenting .map-tree[data-count="5"] .map-target span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:.45em}
+ .presenting .map-dns+.map-tree[data-count="3"] .map-target b,.presenting .map-tree[data-count="5"] .map-target b{margin:0}
+ .presenting #docPage:has(.request-map) #docNotes{padding-block:1dvh;margin-bottom:1dvh}
+ .presenting #docPage:has(.request-map) #docNotes p,.presenting #docPage:has(.request-map) #docAnswer{font-size:var(--v-size);line-height:1.32}
+ .presenting #docPage:has(.request-map) .d-quiz{gap:.65dvh 1em;padding-bottom:1dvh}
 }

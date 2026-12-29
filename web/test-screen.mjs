@@ -63,6 +63,22 @@ try{
        const box=current[0].getBoundingClientRect()
        if(Math.abs(arrow.y+arrow.height/2-box.y-box.height/2)>2||Math.abs(arrow.right-box.left)>2)problems.add('arrow off target')
       }
+      const rows=Array.from(document.querySelectorAll('.map-row'))
+      const stopped=document.querySelector('.map-stopped')
+      if(Boolean(rows.length)===Boolean(stopped))problems.add('unexpected config excerpt')
+      el('mapConfigOpen').click()
+      const dialog=el('mapConfigDialog')
+      const marked=Array.from(dialog.querySelectorAll('.marked'))
+      if(!dialog.open||marked.length!==rows.length)problems.add('dialog highlights')
+      const bounds=dialog.querySelector('.d-code').getBoundingClientRect()
+      for(const [j,line] of marked.entries()){
+       if(line.dataset.line!==rows[j]?.querySelector('.map-num').textContent ||
+          line.textContent.trim()!==rows[j]?.querySelector('code').textContent)problems.add('line mismatch')
+       const box=line.getBoundingClientRect()
+       if(box.top<bounds.top-1||box.bottom>bounds.bottom+1)problems.add('selection outside dialog')
+      }
+      dialog.querySelector('button').click()
+      if(dialog.open)problems.add('dialog still open')
       if(document.querySelector('.map-live').textContent.includes('undefined'))problems.add('missing value')
       return
      }

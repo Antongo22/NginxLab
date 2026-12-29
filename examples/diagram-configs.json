@@ -1,0 +1,61 @@
+{
+  "1": [
+    "server {\n    listen 8080;\n    location = /ping {\n        return 200 \"pong\";\n    }\n    location / { return 404; }\n}",
+    "server {\n    listen 8080;\n    location /ping {\n        return 200 \"pong\";\n    }\n    location / { return 404; }\n}"
+  ],
+  "2": [
+    "server {\n    listen 8080;\n    root /tmp/site;\n    index index.html;\n}"
+  ],
+  "3": [
+    "server {\n    listen 8080 default_server;\n    return 404;\n}\n\nserver {\n    listen 8080;\n    server_name campus.test;\n    return 200 \"campus\";\n}\n\nserver {\n    listen 8080;\n    server_name plan.test;\n    return 200 \"schedule\";\n}",
+    "server {\n    listen 8080 default_server;\n    return 200 \"campus\";\n}\n\nserver {\n    listen 8080;\n    server_name campus.test;\n    return 200 \"campus\";\n}\n\nserver {\n    listen 8080;\n    server_name old.test;\n    return 200 \"schedule\";\n}"
+  ],
+  "4": [
+    "server {\n    listen 8080;\n    location /pub/ {\n        alias /tmp/files/;\n    }\n}",
+    "server {\n    listen 8080;\n    location /pub/ {\n        root /tmp/files;\n    }\n}"
+  ],
+  "5": [
+    "server {\n    listen 8080;\n    location = /map {\n        return 301 https://campus.test/plan$is_args$args;\n    }\n}",
+    "server {\n    listen 8080;\n    location = /map {\n        return 301 https://campus.test/plan;\n    }\n}"
+  ],
+  "6": [
+    "server {\n    listen 8080;\n    root /tmp/site;\n    index index.html;\n\n    location /assets/ {\n        try_files $uri /index.html;\n    }\n    location / {\n        try_files $uri /index.html;\n    }\n}",
+    "server {\n    listen 8080;\n    root /tmp/site;\n    index index.html;\n\n    location /assets/ {\n        try_files $uri =404;\n    }\n    location / {\n        try_files $uri /index.html;\n    }\n}"
+  ],
+  "7": [
+    "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 /index.html;\n}",
+    "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 =200 /index.html;\n}"
+  ],
+  "8": [
+    "server {\n    listen 8080;\n    location /api/ {\n        proxy_pass http://127.0.0.1:9001;\n    }\n    location / { return 404; }\n}",
+    "server {\n    listen 8080;\n    location /api/ {\n        proxy_pass http://127.0.0.1:9001/;\n    }\n    location / { return 404; }\n}",
+    "server {\n    listen 8080;\n    location /api/ {\n        proxy_pass http://127.0.0.1:9001/b/;\n    }\n    location / { return 404; }\n}"
+  ],
+  "9": [
+    "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host $host;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
+    "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host fixed.test;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}"
+  ],
+  "10": [
+    "upstream maps {\n    server 127.0.0.1:9001;\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://maps; }\n}",
+    "upstream maps {\n    server 127.0.0.1:9001;\n    server 127.0.0.1:9002 down;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://maps; }\n}",
+    "upstream maps {\n    server 127.0.0.1:9001 down;\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://maps; }\n}"
+  ],
+  "11": [
+    "server {\n    listen 8080;\n    root /tmp/site;\n    add_header Cache-Control \"max-age=120\";\n}",
+    "server {\n    listen 8080;\n    root /tmp/site;\n    add_header Cache-Control \"no-cache\";\n}",
+    "server {\n    listen 8080;\n    root /tmp/site;\n    add_header Cache-Control \"no-store\";\n}"
+  ],
+  "12": [
+    "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n    gzip_min_length 256;\n    gzip_vary on;\n}"
+  ],
+  "13": [
+    "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n    limit_req_status 503;\n}",
+    "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n    limit_req_status 429;\n}"
+  ],
+  "14": [
+    "server {\n    listen 8080;\n    return 308 https://campus.test:8443$request_uri;\n}\n\nserver {\n    listen 8443 ssl;\n    server_name campus.test;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    root /tmp/site;\n    index index.html;\n}"
+  ],
+  "15": [
+    "upstream campus_api {\n    server 127.0.0.1:9001;\n    server 127.0.0.1:9002;\n}\n\nserver {\n    listen 8080;\n    root /tmp/site;\n    index index.html;\n\n    location = /health { return 200 \"ok\"; }\n    location /private/ { deny all; }\n    location /api/ {\n        proxy_pass http://campus_api/;\n    }\n    location /assets/ {\n        try_files $uri =404;\n    }\n    location / {\n        try_files $uri /index.html;\n    }\n}"
+  ]
+}

@@ -1,3 +1,4 @@
+import {diagramConfigs} from './diagram-configs.mjs'
 import {diagrams} from './src/diagrams.js'
 import {syntax} from './src/syntax.js'
 import {practice} from './src/course.js'
@@ -108,3 +109,4 @@ writeFileSync('../examples/requests.json',JSON.stringify(examples.map((example,i
  }
  return data
 }),null,2)+'\n')
+writeFileSync('../examples/diagram-configs.json',JSON.stringify(diagramConfigs(),null,2)+'\n')

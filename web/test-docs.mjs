@@ -8,6 +8,7 @@ const read=f=>readFileSync(f,'utf8')
 const dom=new JSDOM(read('index.html'),{runScripts:'outside-only',pretendToBeVisual:true,url:'https://unit.invalid/'})
 const w=dom.window,d=w.document,$=id=>d.getElementById(id)
 w.HTMLDialogElement.prototype.showModal ??= function(){this.open=true}
+w.HTMLDialogElement.prototype.close ??= function(){this.open=false}
 w.Range.prototype.getClientRects=()=>[]
 w.Range.prototype.getBoundingClientRect=()=>new w.DOMRect()
 w.fetch=async path=>({ok:true,json:async()=>path==='/api/state'?{passed:[]}:
@@ -80,6 +81,14 @@ try {
    const picked=()=>d.querySelector('.map-target[aria-current] b')?.textContent
    const first=picked()
    assert.ok(first)
+   const dialog=$('mapConfigDialog')
+   $('mapConfigOpen').click()
+   assert.ok(dialog.open)
+   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight'}))
+   assert.equal($('slideTitle').textContent,page.title)
+   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}))
+   assert.ok(!dialog.open)
+   assert.equal(picked(),first)
    button(0,0).focus()
    d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowDown'}))
    assert.equal(button(0,1).getAttribute('aria-pressed'),'true')
@@ -95,14 +104,21 @@ try {
       for(const src of [0,1]){
        button(2,src).click()
        assert.equal(picked(),answer)
+       const nums=Array.from(d.querySelectorAll('.map-num'),el=>+el.textContent)
+       const site=name===1?[8,9]:name===(rules?2:0)?[14,15]:[2,3]
+       assert.deepEqual(nums,site)
+       const ref=read('../'+(rules?'starters':'solutions')+'/03/site.conf').split('\n')
+       assert.deepEqual(Array.from(d.querySelectorAll('.map-row code'),el=>el.textContent),site.map(n=>ref[n-1].trim()))
        assert.equal(d.querySelector('.map-hub b').textContent,src?'192.0.2.10:8080':'127.0.0.1:8080')
        assert.ok(d.querySelector('.map-hop').textContent.includes('Host: '+button(0,name).textContent))
       }
       button(2,2).click()
       assert.equal(picked(),undefined)
+      assert.ok(d.querySelector('.map-skip')&&!d.querySelector('.map-row'))
       assert.ok(!d.querySelector('.map-hub'))
       button(2,3).click()
       assert.equal(picked(),'192.0.2.42:8080')
+      assert.ok(d.querySelector('.map-skip')&&!d.querySelector('.map-row'))
       assert.ok(!d.querySelector('.map-live').textContent.includes('Nginx'))
      }
     }

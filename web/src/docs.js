@@ -271,6 +271,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
  }
  function hide(){
   if(root.hidden)return
+  if($('mapConfigDialog')?.open)$('mapConfigDialog').close()
   if($('docDictionary').open)$('docDictionary').close()
   if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{})
   root.hidden=true
@@ -379,6 +380,13 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
  document.addEventListener('keydown',e=>{
   if(root.hidden||e.ctrlKey||e.altKey||e.metaKey)return
   const key=e.key
+  if($('mapConfigDialog')?.open){
+   if(key==='Escape'){
+    e.preventDefault()
+    $('mapConfigDialog').close()
+   }
+   return
+  }
   if($('docDictionary').open){
    if(key==='Escape'){
     e.preventDefault()

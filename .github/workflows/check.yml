@@ -24,7 +24,7 @@ jobs:
           npm run lessons
           npm run build
           npm test
-          git diff --exit-code -- ../lessons ../examples/requests.json dist
+          git diff --exit-code -- ../lessons ../examples/requests.json ../examples/diagram-configs.json dist
       - name: Check both slide shows in Chrome at 1280x720
         working-directory: web
         run: CHROME_BIN="$(command -v google-chrome)" npm run screen

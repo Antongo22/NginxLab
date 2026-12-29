@@ -87,7 +87,7 @@ for(const [i,p] of practice.entries()){
   {type:'sample',cases,name:'./lab example '+n},'В опыте используется минимальная конфигурация из раздела «Пример». '+minimal.reason,
   'Что изменится во втором случае?',cases[1].output+'. '+cases[1].reason)
  const diagram=diagrams[i]
- add(mapKey(n),'Схема',diagram.title,diagram.lead,{type:'diagram',controls:diagram.controls,trace:diagram.trace},
+ add(mapKey(n),'Схема',diagram.title,diagram.lead,{type:'diagram',lesson:n,controls:diagram.controls,trace:diagram.trace},
   diagram.notes,diagram.question,diagram.answer)
  add(9,'Сравнение',compare,explain,table(...rows),conclusion,question,answer)
  add(5,'Ошибка',error,lead,{type:'fix',name:'Фрагменты конфигурации',before,after,result},conclusion,...errors[i])

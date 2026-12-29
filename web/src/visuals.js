@@ -90,7 +90,7 @@ export function setupVisuals({icon,esc,formatCode,progress}){
    move=delta=>{paint(i+delta);return true}
    paint(0)
   }
-  if(v.type==='diagram')move=mountDiagram(v,{icon,esc})
+  if(v.type==='diagram')move=mountDiagram(v,{icon,esc,formatCode})
   if(v.type==='progress')for(const el of items('lesson'))el.onclick=()=>openLesson(+el.dataset.lesson)
  }
  return {html,attach,move:delta=>move(delta)}
