@@ -9,9 +9,19 @@ import unittest
 from progress import IDS
 from example import read_example
 from engine import execute
+from checks import Request, inspect_response
 
 
 class LabTests(unittest.TestCase):
+    def test_host_diagram(self):
+        for scenario in read_example("03")["routes"]:
+            config = Path(scenario["folder"], "03", "site.conf").read_bytes()
+            requests = [Request(**case) for case in scenario["requests"]]
+            responses, _ = execute(config, requests)
+            for req, response in zip(requests, responses, strict=True):
+                with self.subTest(folder=scenario["folder"], host=req.host):
+                    self.assertIsNone(inspect_response(req, *response))
+
     def test_course(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

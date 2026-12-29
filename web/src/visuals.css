@@ -1,4 +1,4 @@
-.lesson-links,.v-bar,.v-caption,.v-actions,.v-pair,.v-strip,.v-choices,.v-windows,.v-window>div,.v-outcome,.d-time{display:flex;align-items:center}
+.lesson-links,.v-bar,.v-caption,.v-actions,.v-pair,.v-choices,.v-windows,.v-window>div,.v-outcome,.d-time{display:flex;align-items:center}
 .lesson-links{flex-wrap:wrap;gap:6px}
 .lesson-links button{border-radius:8px;font-size:13px;height:34px;padding:0 10px;gap:6px;color:var(--blue)}
 .lesson-links button:hover{background:var(--hover)}
@@ -36,7 +36,7 @@
 .d-code.v-fix pre{padding:.35em 0 0}
 .v-outcome{gap:10px;background:#113940;line-height:1.42}
 .v-pane{background:var(--hover);border:1px solid var(--border);border-radius:16px;font-size:var(--v-size);color:var(--ink);overflow:hidden}
-.v-caption,.v-pair,.v-strip,.v-windows,.v-window>div{justify-content:space-between;gap:var(--v-gap)}
+.v-caption,.v-pair,.v-windows,.v-window>div{justify-content:space-between;gap:var(--v-gap)}
 .v-caption{background:var(--paper);font-size:.92em;color:var(--fg);font-weight:600;border-bottom:1px solid var(--border);padding:.6em 1.15em}
 .v-caption strong{color:var(--blue);white-space:nowrap}
 .v-body,.v-grid{display:grid;gap:var(--v-gap)}
@@ -44,10 +44,7 @@
 .v-body>*{min-width:0}
 .v-pair,.v-actions,.v-choices{flex-wrap:wrap}
 .v-body .primary,.v-body .secondary{font-size:.95em;height:auto;padding:.67em 1.12em}
-.v-strip>div,.v-window,.v-grid button{flex:1;background:var(--paper);border:1px solid var(--border);border-radius:12px}
-.v-strip>div{font-size:.86em;text-align:center;padding:.7em}
-.v-strip b{display:block;font:600 1.68em var(--mono);color:var(--blue);margin-top:.14em}
-.v-strip>svg{color:var(--muted)}
+.v-window,.v-grid button{flex:1;background:var(--paper);border:1px solid var(--border);border-radius:12px}
 #vStatus,.v-hint{line-height:1.44}
 .v-hint{font-size:.93em}
 .v-example{background:#111c33;padding:1em 1.22em;border-radius:12px}
@@ -98,8 +95,6 @@
 }
 @container(max-width:355px){
  .v-grid button svg,.v-window i{display:none}
- .v-strip>div{padding:.45em;font-size:12px}
- .v-strip{gap:6px}
  .v-choices button{padding-inline:6px;font-size:12px}
  .v-body{padding:10px}
 }
@@ -151,7 +146,7 @@
  .presenting #docReveal{padding:10px 14px;font-size:15px}
 }
 
-#docSteps #docQuickSyntax{border:1px solid var(--border);color:var(--blue)}
+#docSteps #docQuickMap,#docSteps #docQuickSyntax{border:1px solid var(--border);color:var(--blue)}
 .syntax-tabs{margin-bottom:10px}
 #syntaxTable td:first-child{width:34%;font:550 .95em/1.35 var(--mono);overflow-wrap:anywhere}
 #syntaxCode .d-out{font-family:var(--mono);overflow-wrap:anywhere}

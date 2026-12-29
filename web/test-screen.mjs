@@ -51,7 +51,28 @@ try{
      measure()
      el('syntaxExplain').click()
     }
-    for(const choice of document.querySelectorAll('[data-frame],[data-case],[data-rule],[data-url],[data-reason]')){
+    const groups=document.querySelectorAll('.map-controls [role=group]')
+    function visit(i){
+     if(i===groups.length){
+      measure()
+      const current=document.querySelectorAll('.map-target[aria-current=true]')
+      const end=document.querySelector('.map-end')
+      if(current.length!==(end?0:1))problems.add('wrong number of active routes')
+      if(!end){
+       const arrow=document.querySelector('.map-fork .selected polygon').getBoundingClientRect()
+       const box=current[0].getBoundingClientRect()
+       if(Math.abs(arrow.y+arrow.height/2-box.y-box.height/2)>2||Math.abs(arrow.right-box.left)>2)problems.add('arrow off target')
+      }
+      if(document.querySelector('.map-live').textContent.includes('undefined'))problems.add('missing value')
+      return
+     }
+     for(const button of groups[i].querySelectorAll('button')){
+      button.click()
+      visit(i+1)
+     }
+    }
+    if(groups.length)visit(0)
+    for(const choice of document.querySelectorAll('[data-frame],[data-case],[data-reason]')){
      choice.click()
      measure()
     }
@@ -59,12 +80,12 @@ try{
     return {title,count,problems:[...problems]}
    })
    assert.equal(result.title,item.title)
-   assert.deepEqual(result.problems,[],item.title+': '+result.problems.join(', '))
+   if(result.problems.length)errors.push(item.title+': '+result.problems.join(', '))
    states+=result.count
   }
+  assert.deepEqual(errors,[])
   console.log(route,pages.length,'slides,',states,'states fit at 1280×720')
  }
- assert.deepEqual(errors,[])
 }finally{
  await browser?.close()
  if(server&&server.exitCode===null){

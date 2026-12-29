@@ -122,7 +122,65 @@
         }
       ],
       "out": "GET cdn.test/  200  site=cdn.test\nGET no.test/  404"
-    }
+    },
+    "routes": [
+      {
+        "folder": "solutions",
+        "requests": [
+          {
+            "path": "/",
+            "host": "plan.test",
+            "status": 200,
+            "body": "schedule"
+          },
+          {
+            "path": "/",
+            "host": "campus.test",
+            "status": 200,
+            "body": "campus"
+          },
+          {
+            "path": "/",
+            "host": "old.test",
+            "status": 404
+          },
+          {
+            "path": "/",
+            "host": "other.test",
+            "status": 404
+          }
+        ]
+      },
+      {
+        "folder": "starters",
+        "requests": [
+          {
+            "path": "/",
+            "host": "plan.test",
+            "status": 200,
+            "body": "campus"
+          },
+          {
+            "path": "/",
+            "host": "campus.test",
+            "status": 200,
+            "body": "campus"
+          },
+          {
+            "path": "/",
+            "host": "old.test",
+            "status": 200,
+            "body": "schedule"
+          },
+          {
+            "path": "/",
+            "host": "other.test",
+            "status": 200,
+            "body": "campus"
+          }
+        ]
+      }
+    ]
   },
   {
     "config": "server {\n    listen 8080;\n    location /pub/ {\n        alias /tmp/files/;\n    }\n}",

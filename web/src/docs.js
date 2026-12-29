@@ -1,3 +1,4 @@
+import {mapKey} from './diagrams.js'
 import './docs.css'
 import {chapters,full,lessonPlan,sections,address} from './deck.js'
 import {setupVisuals} from './visuals.js'
@@ -147,6 +148,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   $('docTopic').innerHTML=paced()?`<span>Блок ${item.block+1} / ${sections.length}</span> ${esc(sections[item.block].title)}`:
    `<span>${/^\d+$/.test(item.id)?'Урок '+item.id:'Курс'}</span> ${esc(chapter().title)}`
   $('docSteps').innerHTML=paced()?`<span class="d-time">${icon(Clock3,16)} ${item.minutes} мин на слайд</span>
+   ${item.visual.type==='diagram'?'':'<button id="docQuickMap">Схема</button>'}
    <button id="docQuickSyntax">Синтаксис</button>
    <button id="docDeep">Вся тема ${icon(ArrowRight,15)}</button>`:
    group.map(page=>`<button data-step="${page.key}" aria-current="${page===item?'step':'false'}">${page.tab}</button>`).join('')
@@ -161,8 +163,9 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   $('docPresent').querySelector('span').textContent=presentLabel
   $('docPresent').title=presentLabel
   $('docPresent').setAttribute('aria-label',presentLabel)
-  $('docStepKeys').hidden=!['scene','walk','sample','reason'].includes(item.visual.type)
+  $('docStepKeys').hidden=!['scene','walk','sample','reason','diagram'].includes(item.visual.type)
   root.querySelector('.d-breadcrumb').textContent=paced()?'Лекция · 90 мин':'Документация'
+  if($('docQuickMap'))$('docQuickMap').onclick=()=>expandTopic(show,num(item.lesson),mapKey(item.lesson))
   if($('docQuickSyntax'))$('docQuickSyntax').onclick=()=>expandTopic(show,num(item.lesson),11)
   if($('docDeep'))$('docDeep').onclick=()=>expandTopic(show)
   return paced()?chapter().title+' · '+item.tab:item.tab+' · '+num(group.indexOf(item)+1)+' / '+num(group.length)

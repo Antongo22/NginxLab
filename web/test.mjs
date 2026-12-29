@@ -56,6 +56,10 @@ try {
   assert.equal($('num').textContent,'Урок '+String(i+1).padStart(2,'0'))
   assert.equal(d.querySelectorAll('.steps li').length,3)
   assert.ok($('docExample')&&$('docMistake'))
+  $('docMap').click()
+  assert.ok(d.querySelector('.map-live'))
+  assert.ok(w.location.hash.startsWith('#docs/'+String(i+1).padStart(2,'0')+'/'))
+  $('docClose').click()
   const syntaxHash='#docs/'+String(i+1).padStart(2,'0')+'/11'
   $('docSyntax').click()
   assert.equal(w.location.hash,syntaxHash)

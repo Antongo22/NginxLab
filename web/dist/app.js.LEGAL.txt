@@ -1,11 +1,15 @@
 Bundled license information:
 
+lucide/dist/esm/icons/app-window.mjs:
+lucide/dist/esm/icons/arrow-down.mjs:
+lucide/dist/esm/icons/arrow-left-right.mjs:
 lucide/dist/esm/icons/arrow-left.mjs:
 lucide/dist/esm/icons/arrow-right.mjs:
 lucide/dist/esm/icons/bell.mjs:
 lucide/dist/esm/icons/book-a.mjs:
 lucide/dist/esm/icons/book-open-text.mjs:
 lucide/dist/esm/icons/book-open.mjs:
+lucide/dist/esm/icons/calendar-days.mjs:
 lucide/dist/esm/icons/check-check.mjs:
 lucide/dist/esm/icons/check.mjs:
 lucide/dist/esm/icons/chevron-down.mjs:
@@ -20,10 +24,15 @@ lucide/dist/esm/icons/cloud-check.mjs:
 lucide/dist/esm/icons/cloud.mjs:
 lucide/dist/esm/icons/code-xml.mjs:
 lucide/dist/esm/icons/copy.mjs:
+lucide/dist/esm/icons/corner-up-right.mjs:
+lucide/dist/esm/icons/database.mjs:
+lucide/dist/esm/icons/download.mjs:
 lucide/dist/esm/icons/ellipsis.mjs:
 lucide/dist/esm/icons/file-code-corner.mjs:
 lucide/dist/esm/icons/file-text.mjs:
 lucide/dist/esm/icons/folder-open.mjs:
+lucide/dist/esm/icons/globe.mjs:
+lucide/dist/esm/icons/house.mjs:
 lucide/dist/esm/icons/laptop.mjs:
 lucide/dist/esm/icons/lightbulb.mjs:
 lucide/dist/esm/icons/list-checks.mjs:
@@ -37,16 +46,21 @@ lucide/dist/esm/icons/monitor.mjs:
 lucide/dist/esm/icons/moon.mjs:
 lucide/dist/esm/icons/network.mjs:
 lucide/dist/esm/icons/notebook-pen.mjs:
+lucide/dist/esm/icons/package.mjs:
 lucide/dist/esm/icons/panel-left.mjs:
 lucide/dist/esm/icons/play.mjs:
 lucide/dist/esm/icons/presentation.mjs:
 lucide/dist/esm/icons/rotate-ccw.mjs:
+lucide/dist/esm/icons/route.mjs:
 lucide/dist/esm/icons/server.mjs:
 lucide/dist/esm/icons/settings-2.mjs:
+lucide/dist/esm/icons/shield.mjs:
 lucide/dist/esm/icons/square-terminal.mjs:
 lucide/dist/esm/icons/square.mjs:
 lucide/dist/esm/icons/sun.mjs:
 lucide/dist/esm/icons/trash.mjs:
+lucide/dist/esm/icons/triangle-exclamation-point.mjs:
+lucide/dist/esm/icons/unplug.mjs:
 lucide/dist/esm/icons/user.mjs:
 lucide/dist/esm/icons/x.mjs:
 lucide/dist/esm/lucide.mjs:

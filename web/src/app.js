@@ -1,3 +1,4 @@
+import {mapKey} from './diagrams.js'
 import './style.css'
 import {setupDocs} from './docs'
 import {course,practice} from './course'
@@ -23,7 +24,7 @@ const nginx = StreamLanguage.define({
 })
 import {syntaxHighlighting,HighlightStyle,indentUnit,bracketMatching} from '@codemirror/language'
 import {tags} from '@lezer/highlight'
-import {PanelLeft,ChevronRight,BookOpen,Moon,Sun,Laptop,Check,Clock3,ListChecks,Lightbulb,ChevronLeft,ArrowRight,FileCode2,RotateCcw,Maximize2,Minimize2,Play,CircleCheck,Ellipsis,SquareTerminal,FolderOpen,Trash2,ChevronDown,ChevronUp,X,Copy,Settings2,BookOpenText,Square,LoaderCircle,CloudCheck,Cloud,Code2,CircleAlert,Info,Monitor,CheckCheck} from 'lucide'
+import {Network,PanelLeft,ChevronRight,BookOpen,Moon,Sun,Laptop,Check,Clock3,ListChecks,Lightbulb,ChevronLeft,ArrowRight,FileCode2,RotateCcw,Maximize2,Minimize2,Play,CircleCheck,Ellipsis,SquareTerminal,FolderOpen,Trash2,ChevronDown,ChevronUp,X,Copy,Settings2,BookOpenText,Square,LoaderCircle,CloudCheck,Cloud,Code2,CircleAlert,Info,Monitor,CheckCheck} from 'lucide'
 
 const $=id=>document.getElementById(id)
 const html=(id,content)=>$(id).innerHTML=content
@@ -175,6 +176,7 @@ function renderReading(){
     <div class="lesson-links">
      <button id="study" class="secondary">Сначала разберёмся</button>
      ${syntaxLink}
+     <button id="docMap">${icon(Network,16)}Схема запроса</button>
      <button id="docExample">${icon(BookOpenText,16)}Пример по шагам</button>
      <button id="docMistake">${icon(Lightbulb,16)}Частая ошибка</button>
     </div>
@@ -187,6 +189,7 @@ function renderReading(){
     ${codebox(expected)}
     ${md.render(follow)}`)
   click('study',()=>{tab=1;renderReading()})
+  click('docMap',()=>docs.example(n,mapKey(n)))
   click('docExample',()=>docs.example(n,4))
   click('docMistake',()=>docs.example(n,5))
  }else if(tab===1){

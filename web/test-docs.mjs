@@ -15,6 +15,9 @@ w.fetch=async path=>({ok:true,json:async()=>path==='/api/state'?{passed:[]}:
 try {
  w.eval(read('dist/app.js'))
  await delay(50)
+ assert.deepEqual(full.filter(p=>p.visual.type==='diagram').map(p=>p.lesson),Array.from({length:15},(_,i)=>i+1))
+ assert.equal(lessonPlan[13].lesson,3)
+ assert.equal(lessonPlan[13].visual.type,'diagram')
  assert.equal(lessonPlan.length,45)
  assert.equal(new Set(lessonPlan.map(address)).size,45)
  assert.equal(sections.reduce((sum,s)=>sum+s.minutes,0),90)
@@ -72,12 +75,44 @@ try {
    $('vReset').click()
    assert.equal(options[0].getAttribute('aria-pressed'),'true')
   }
-  if(page.visual.type==='route'){
-   const proxy=page.visual.proxy
-   d.querySelector(proxy?'[data-rule="strip"]':'[data-rule="strict"]').click()
-   assert.equal($('vValue').textContent,proxy?'/rooms':'404')
+  if(page.visual.type==='diagram'){
+   const button=(group,i)=>d.querySelector('[data-group="'+group+'"][data-option="'+i+'"]')
+   const picked=()=>d.querySelector('.map-target[aria-current] b')?.textContent
+   const first=picked()
+   assert.ok(first)
+   button(0,0).focus()
+   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowDown'}))
+   assert.equal(button(0,1).getAttribute('aria-pressed'),'true')
+   assert.equal(d.activeElement,button(0,1))
    $('vReset').click()
-   assert.equal($('vValue').textContent,proxy?'/api/rooms':'200')
+   assert.equal(first,picked())
+   if(page.lesson===3){
+    const expected=[['200  schedule','200  campus','404','404'],['200  campus','200  campus','200  schedule','200  campus']]
+    for(const [rules,answers] of expected.entries()){
+     button(1,rules).click()
+     for(const [name,answer] of answers.entries()){
+      button(0,name).click()
+      for(const src of [0,1]){
+       button(2,src).click()
+       assert.equal(picked(),answer)
+       assert.equal(d.querySelector('.map-hub b').textContent,src?'192.0.2.10:8080':'127.0.0.1:8080')
+       assert.ok(d.querySelector('.map-hop').textContent.includes('Host: '+button(0,name).textContent))
+      }
+      button(2,2).click()
+      assert.equal(picked(),undefined)
+      assert.ok(!d.querySelector('.map-hub'))
+      button(2,3).click()
+      assert.equal(picked(),'192.0.2.42:8080')
+      assert.ok(!d.querySelector('.map-live').textContent.includes('Nginx'))
+     }
+    }
+   }
+   if(page.lesson===6||page.lesson===8){
+    button(1,1).click()
+    assert.equal(picked(),page.lesson===6?'404':'/rooms')
+   }
+   $('vReset').click()
+   assert.equal(picked(),first)
   }
   $('docNext').click()
  }
@@ -85,6 +120,13 @@ try {
  for(const page of lessonPlan){
   assert.equal($('slideTitle').textContent,page.title)
   const hash=w.location.hash
+  if(page.visual.type!=='diagram'){
+   $('docQuickMap').click()
+   assert.ok(d.querySelector('.map-live'))
+   assert.ok(w.location.hash.startsWith('#show/'+String(page.lesson).padStart(2,'0')+'/'))
+   $('docClass').click()
+   assert.equal(hash,w.location.hash)
+  }
   $('docQuickSyntax').click()
   assert.ok($('syntaxTable'))
   assert.match(w.location.hash,new RegExp('/'+String(page.lesson).padStart(2,'0')+'/11$'))

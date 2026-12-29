@@ -1,4 +1,5 @@
-import {Copy,ChevronLeft,ChevronRight,RotateCcw,Check,ArrowRight} from 'lucide'
+import {mountDiagram} from './diagram-view.js'
+import {Copy,ChevronLeft,ChevronRight,RotateCcw,Check} from 'lucide'
 
 // All examples are local to the slide. Only the editor calls the lab runner.
 export function setupVisuals({icon,esc,formatCode,progress}){
@@ -25,11 +26,7 @@ export function setupVisuals({icon,esc,formatCode,progress}){
    case 'reason':return pane('Разбор по шагам',`<div class="v-body">
     ${choice('reason',v.sentences.map((_,i)=>[i,i+1]))}
     <div id="vStatus" aria-live="polite"></div></div>`)
-   case 'route':return pane(v.proxy?'Путь к обработчику':'Выбор location',`<div class="v-body">
-     <div class="v-pair">Запрос${choice('url',v.proxy?[['/api/rooms','/api/rooms'],['/api/','/api/']]:[['/group/42','/group/42'],['/assets/app.css','/assets/app.css'],['/assets/old.js','/assets/old.js']])}</div>
-     <div class="v-pair">${v.proxy?'proxy_pass':'При промахе в /assets/'}${choice('rule',v.proxy?[['keep','…:9001'],['strip','…:9001/']]:[['fallback','/index.html'],['strict','=404']])}</div>
-     <div class="v-strip"><div>location<b id="vMatch"></b></div>${icon(ArrowRight,19)}<div>${v.proxy?'URI на узле':'Статус'}<b id="vValue"></b></div></div>
-     <div id="vStatus" aria-live="polite"></div></div>`)
+   case 'diagram':return '<div class="request-map"></div>'
    case 'progress':{
     const done=progress()
     return `<div class="v-pane"><div class="v-caption">Прогресс на этом компьютере <strong>${done.length} / 15</strong></div><div class="v-body"><div class="v-grid">${Array.from({length:15},(_,i)=>{
@@ -93,20 +90,7 @@ export function setupVisuals({icon,esc,formatCode,progress}){
    move=delta=>{paint(i+delta);return true}
    paint(0)
   }
-  if(v.type==='route'){
-   let url, rule
-   function paint(){
-    mark('url',url);mark('rule',rule)
-    const asset=url.startsWith('/assets/'),miss=url.endsWith('old.js')
-    set('vMatch',v.proxy?'/api/':asset?'/assets/':'/')
-    set('vValue',v.proxy?(rule==='strip'?url.slice(4):url):miss&&rule==='strict'?'404':'200')
-    set('vStatus',v.proxy?(rule==='strip'?'Префикс /api/ заменён на /.':'Обработчик получает исходный путь.'):!asset?'Маршрут приложения получит index.html.':!miss?'Файл app.css существует. Правило промаха не используется.':rule==='strict'?'Браузер увидит ошибку загрузки скрипта.':'Ошибка скрыта. Браузер получил HTML вместо скрипта.')
-   }
-   for(const el of items('url'))el.onclick=()=>{url=el.dataset.url;paint()}
-   for(const el of items('rule'))el.onclick=()=>{rule=el.dataset.rule;paint()}
-   $('vReset').onclick=()=>{url=v.proxy?'/api/rooms':'/assets/old.js';rule=v.proxy?'keep':'fallback';paint()}
-   $('vReset').click()
-  }
+  if(v.type==='diagram')move=mountDiagram(v,{icon,esc})
   if(v.type==='progress')for(const el of items('lesson'))el.onclick=()=>openLesson(+el.dataset.lesson)
  }
  return {html,attach,move:delta=>move(delta)}

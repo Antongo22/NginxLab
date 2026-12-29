@@ -1,3 +1,4 @@
+import {diagrams} from './src/diagrams.js'
 import {syntax} from './src/syntax.js'
 import {practice} from './src/course.js'
 import {reading} from './src/reading.js'
@@ -69,7 +70,14 @@ practice.forEach((p,i)=>{
   'Полный текст учебного файла. Его можно запустить отдельно командой `./lab example '+(i+1)+'` из папки NginxLab. Здесь ./ означает текущую папку, lab запускает тренажёр, example выбирает опыт, последнее число указывает урок. Эта команда не меняет работу и отметки.',
   code(examples[i].config),b.notes,
   '### Как читать запись',...b.parts.map(([term,meaning])=>'- `'+term+'` '+meaning),
-  b.detail,'### Что происходит с запросом',
+  b.detail,
+  ...(i===2?[
+   '### Как запрос попадает на стенд',
+   'В задании открой **Схема запроса**. Выбери `plan.test` и сравни **Заготовку** с **Целью задания**. В обоих случаях клиент обращается к одному IP и порту. По стрелке найди блок, который ответит. Обрати внимание на текст ответа при одинаковом статусе.',
+   'В режиме **Стенд** тренажёр передаёт программе curl параметр `--resolve plan.test:8080:127.0.0.1`. Два дефиса открывают имя параметра. Двоеточия разделяют имя сайта, порт и IP. Правило действует для этого запуска curl. Запрос идёт на 127.0.0.1 внутри контейнера. В поле Host стенд передаёт plan.test.',
+   'Переключись на **DNS**, затем на **Подмена DNS**. Сравни адреса при одном и том же имени. В режиме **Нет записи** клиент не получает IP и не может подключиться. Схема моделирует эти ситуации внутри браузера без сетевых запросов.'
+  ]:[]),
+  '### Что происходит с запросом',
   ...b.cases.map((row,j)=>{const c=formatCase(row,j);return block('GET '+c.input+'\n'+c.output)+'\n\n'+c.reason}),
   ...breakdown,
   '### '+title,lead,context[i],code(lines.map(r=>r[0]).join('\n')),
@@ -86,5 +94,17 @@ practice.forEach((p,i)=>{
 })
 writeFileSync('../examples/requests.json',JSON.stringify(examples.map((example,i)=>{
  const {code:config,cases,out}=syntax[i]
- return {...example,syntax:{config,cases,out}}
+ const data={...example,syntax:{config,cases,out}}
+ if(i===2){
+  // Контракт стенда для сравнения схемы с реальным ответом двух конфигураций.
+  const {controls,trace}=diagrams[i]
+  data.routes=['solutions','starters'].map((folder,version)=>({
+   folder,requests:controls[0].slice(1).map((host,name)=>{
+    const {targets,branch}=trace([name,version,0])
+    const [status,body]=targets[branch][2].split(/ +/)
+    return {path:'/',host,status:Number(status),body}
+   })
+  }))
+ }
+ return data
 }),null,2)+'\n')

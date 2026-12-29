@@ -1,3 +1,4 @@
+import {diagrams,mapKey} from './diagrams.js'
 import {syntax} from './syntax.js'
 import {slide,flow,table,code,demo} from './slide.js'
 import {practice} from './course.js'
@@ -85,11 +86,9 @@ for(const [i,p] of practice.entries()){
  add(6,'Опыт',n===3?'Выбор сайта по имени':n===9?'Что увидит /echo':n===13?'Повтор после паузы':'Что получит клиент','Выбирай входные данные для минимального примера. Команда над результатом повторит всю серию в терминале.',
   {type:'sample',cases,name:'./lab example '+n},'В опыте используется минимальная конфигурация из раздела «Пример». '+minimal.reason,
   'Что изменится во втором случае?',cases[1].output+'. '+cases[1].reason)
- if(n===6||n===8)add(10,'Модель',n===6?'Какой маршрут победит?':'Что меняет один слеш?',
-  'Выбери путь, затем измени настройку. Сравни прогноз с результатом в редакторе.',
-  {type:'route',proxy:n===8},n===6?'В модели файл app.css существует. Путь в /assets/ подходит под два префикса, из которых сервер выбирает более длинный.':'Здесь действует префикс /api/. Без пути в proxy_pass он сохраняется. Путь / после порта заменяет его на одну косую черту.',
-  n===6?'Как пропавший скрипт может получить код 200?':'Как сохранить префикс /api/?',
-  n===6?'Сервер может успешно выдать HTML вместо скрипта.':'Укажи адрес обработчика без косой черты после порта.')
+ const diagram=diagrams[i]
+ add(mapKey(n),'Схема',diagram.title,diagram.lead,{type:'diagram',controls:diagram.controls,trace:diagram.trace},
+  diagram.notes,diagram.question,diagram.answer)
  add(9,'Сравнение',compare,explain,table(...rows),conclusion,question,answer)
  add(5,'Ошибка',error,lead,{type:'fix',name:'Фрагменты конфигурации',before,after,result},conclusion,...errors[i])
  add(7,'Вопрос','Проверь себя',explain,
