@@ -219,3 +219,7 @@ nav{flex:1;min-height:0}
 .scoreRow span{font:12px var(--mono);color:var(--muted)}
 .scoreFoot{border-top:1px solid var(--line);padding-top:12px;text-align:center}
 @media(max-width:570px){.scoreGrid,.student{grid-template-columns:1fr}.scoreTop b{font-size:25px}}
+
+.reading summary{cursor:pointer;color:var(--blue);font-weight:600}
+.reading details{margin-bottom:16px}
+.reading details[open]{border-bottom:1px solid var(--border)}

@@ -1,0 +1,34 @@
+name: NginxLab
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  course:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Rebuild lessons and verify browser components
+        working-directory: web
+        run: |
+          npm ci
+          npm run lessons
+          npm run build
+          npm test
+          git diff --exit-code -- ../lessons ../examples/requests.json dist
+      - name: Check both slide shows in Chrome at 1280x720
+        working-directory: web
+        run: CHROME_BIN="$(command -v google-chrome)" npm run screen
+      - name: Run examples, starters and reference solutions in Docker
+        run: |
+          docker pull nginx:alpine
+          python3 tools/test_lab.py

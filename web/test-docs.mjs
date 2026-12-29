@@ -18,6 +18,10 @@ try {
  assert.equal(lessonPlan.length,45)
  assert.equal(new Set(lessonPlan.map(address)).size,45)
  assert.equal(sections.reduce((sum,s)=>sum+s.minutes,0),90)
+ assert.equal(lessonPlan.reduce((s,p)=>s+p.minutes,0),90)
+ assert.equal(new Set(full.map(address)).size,full.length)
+ assert.equal(full.filter(p=>p.visual.type==='sample').length,15)
+ for(const s of sections)assert.equal(s.slides.split(' ').length,s.pace.length)
  $('openDocs').click()
  for(const page of full){
   assert.equal($('slideTitle').textContent,page.title)
@@ -33,6 +37,19 @@ try {
     line.click()
     assert.ok(line.classList.contains('marked'),page.title+' line '+i)
    }
+  }
+  if(page.visual.type==='sample'||page.visual.type==='reason'){
+   const sample=page.visual.type==='sample'
+   const options=d.querySelectorAll(sample?'[data-case]':'[data-reason]')
+   assert.ok(options.length>=2)
+   options.forEach((button,j)=>{
+    button.click()
+    assert.equal(button.getAttribute('aria-pressed'),'true')
+    assert.equal($('vStatus').textContent,sample?page.visual.cases[j].reason:page.visual.sentences[j])
+    if(sample)assert.equal($('vResult').textContent,page.visual.cases[j].output)
+   })
+   $('vReset').click()
+   assert.equal(options[0].getAttribute('aria-pressed'),'true')
   }
   if(page.visual.type==='route'){
    const proxy=page.visual.proxy
@@ -52,6 +69,6 @@ try {
   $('docNext').click()
  }
  $('docTerms').click()
- assert.equal(d.querySelectorAll('#termList dt').length,40)
+ assert.equal(d.querySelectorAll('#termList dt').length,60)
  console.log(full.length+' slides, 45-slide class, navigation, examples and glossary OK')
 } finally {w.close()}

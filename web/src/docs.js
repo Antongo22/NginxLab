@@ -136,7 +136,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   const group=full.filter(p=>p.id===item.id)
   $('docTopic').innerHTML=paced()?`<span>Блок ${item.block+1} / ${sections.length}</span> ${esc(sections[item.block].title)}`:
    `<span>Тема ${num(item.chapter+1)}</span> ${esc(chapter().title)}`
-  $('docSteps').innerHTML=paced()?`<span class="d-time">${icon(Clock3,16)} ${sections[item.block].minutes} мин на блок</span>
+  $('docSteps').innerHTML=paced()?`<span class="d-time">${icon(Clock3,16)} ${item.minutes} мин на слайд</span>
    <button id="docDeep">Вся тема ${icon(ArrowRight,15)}</button>`:
    group.map(page=>`<button data-step="${page.key}" aria-current="${page===item?'step':'false'}">${page.tab}</button>`).join('')
   $('docClass').innerHTML=paced()?icon(BookOpenText,17)+'<span>Все темы</span>':
@@ -150,7 +150,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   $('docPresent').querySelector('span').textContent=presentLabel
   $('docPresent').title=presentLabel
   $('docPresent').setAttribute('aria-label',presentLabel)
-  $('docStepKeys').hidden=!['scene','walk'].includes(item.visual.type)
+  $('docStepKeys').hidden=!['scene','walk','sample','reason'].includes(item.visual.type)
   root.querySelector('.d-breadcrumb').textContent=paced()?'Лекция · 90 мин':'Документация'
   if($('docDeep'))$('docDeep').onclick=()=>expandTopic(show)
   return paced()?chapter().title+' · '+item.tab:item.tab+' · '+num(group.indexOf(item)+1)+' / '+num(group.length)
@@ -279,7 +279,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
    display(lessonPlan,lessonPlan[i]?i:0,plan[1]==='class')
    return true
   }
-  const match=/^#(docs|show)(?:\/([a-z]+|\d{1,2})(?:\/(\d))?)?$/.exec(location.hash)
+  const match=/^#(docs|show)(?:\/([a-z]+|\d{1,2})(?:\/(\d{1,2}))?)?$/.exec(location.hash)
   if(!match){hide();return false}
   const id=match[2]
   if(!id)display(full,0,match[1]==='show')

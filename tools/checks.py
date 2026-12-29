@@ -33,30 +33,34 @@ def cases(n):
               headers={"content-type": r"text/css(?:;.*)?"})]
     echo = "host=campus.test ip=127.0.0.1 scheme=http"
     return {
-        "01": [Request("/health", 200, "ok"), Request("/health/detail", 404), missing],
+        "01": [Request("/health", 200, "ok"), Request("/health/detail", 404), Request("/health/", 404), Request("/health?probe=1", 200, "ok"), missing],
         "02": common + [missing],
         "03": [Request("/", body="schedule", host="plan.test"),
-               Request("/", body="campus"), Request("/", 404, host="other.test")],
+               Request("/", body="campus"), Request("/", 404, host="other.test"), Request("/", 404, host="old.test")],
         "04": [Request("/docs/"+p, body=asset("files/"+p)) for p in ("plan.txt", "extra.txt")]
               + [Request("/docs/missing.txt", 404), Request("/files/plan.txt", 404)],
         "05": [Request("/old"+q, 301, headers={"location": re.escape("https://campus.test/new"+q)})
-               for q in ("?day=mon&room=305", "")] + [Request("/old/sub", 404), Request("/new", body="schedule")],
+               for q in ("?day=mon&room=305", "", "?tag=web&v=2")] + [Request("/old/sub", 404), Request("/new", body="schedule")],
         "06": common + [Request("/group/42", body=index), Request("/assets/lost.js", 404)],
         "07": [Request("/gone", 404, "Campus: page missing"), Request("/absent", 404, "Campus: page missing"), common[0]],
         "08": [Request("/api"+p, body="blue "+p, headers={"x-node": "blue"})
                for p in (api, "/groups/42", "/")] + [Request("/rooms", 404)],
-        "09": [Request("/echo", body=echo), Request("/echo", body=echo.replace("campus", "plan"), host="plan.test"), missing],
+        "09": [Request("/echo", body=echo), Request("/echo", body=echo.replace("campus", "demo"), host="demo.test"), Request("/echo", body=echo.replace("campus", "plan"), host="plan.test"), missing],
         "10": [Request(api) for _ in range(6)] + [Request("/groups/42")],
         "11": [Request("/assets/app.css", body=css, headers={"cache-control": r"(?:public, *)?max-age=3600"}),
                Request("/", body=index, headers={"cache-control": "no-store"}),
                Request("/assets/lost.js", 404, headers={"cache-control": None})],
         "12": [Request("/news.txt", body=news, gzip=True, headers={"content-encoding":"gzip","vary":".*Accept-Encoding.*"}),
                Request("/news.txt", body=news, headers={"content-encoding":None}),
-               Request("/", body=index, gzip=True, headers={"content-encoding":None})],
+               Request("/", body=index, gzip=True, headers={"content-encoding":None}),
+               Request("/small.txt", body=asset("site/small.txt"), gzip=True, headers={"content-encoding":None}),
+               Request("/limit.txt", body=asset("site/limit.txt"), gzip=True,
+                       headers={"content-encoding":"gzip","vary":".*Accept-Encoding.*"})],
         "13": [Request("/news.txt", 200, news), Request("/news.txt", 429),
-               Request("/", body=index), Request("/news.txt", 429, pause=0.25),
+               Request("/", body=index), Request("/news.txt", 429, pause=0.60),
                Request("/news.txt", 200, news, pause=1.05)],
         "14": [Request("/rooms?day=mon", 308, headers={"location":r"https://campus\.test:8443/rooms\?day=mon"}),
+               Request("/", 308, headers={"location":r"https://campus\.test:8443/"}),
                Request("/", body=index, tls=True), Request("/assets/app.css", body=css, tls=True),
                Request("/missing", 404, tls=True)],
         "15": [Request("/health", body="ok"), *common, Request("/assets/missing.js", 404),
@@ -74,8 +78,11 @@ def inspect_response(req, status, headers, body):
     for name, pattern in req.headers.items():
         value = headers.get(name)
         if (value is not None if pattern is None else not re.fullmatch(pattern, value or "", re.I)):
-            return f"Заголовок {name} содержит {value!r}. " + (
-                "Его не должно быть." if pattern is None else f"Ожидаемый шаблон: {pattern}")
+            actual = f"получено «{value}»" if value is not None else "поле отсутствует"
+            wanted = {"vary":"упоминание Accept-Encoding", "content-type":"тип text/css",
+                      "cache-control":"срок в 3600 секунд" if pattern and "3600" in pattern else "no-store"}
+            target = "поле должно отсутствовать" if pattern is None else "ожидается " + wanted.get(name, pattern.replace(chr(92), ""))
+            return f"Заголовок {name}. Сейчас {actual}, {target}."
     return None
 
 

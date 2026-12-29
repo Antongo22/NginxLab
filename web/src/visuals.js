@@ -17,6 +17,14 @@ export function setupVisuals({icon,esc,formatCode,progress}){
     <div class="v-wrong"><b>До исправления</b><pre>${formatCode(v.before)}</pre></div>
     <div class="v-right"><b>После исправления</b><pre>${formatCode(v.after)}</pre></div>
     <div class="v-outcome">${icon(Check,19)}${esc(v.result)}</div></div>`
+   case 'sample':return pane(esc(v.name),`<div class="v-body">
+    <div class="v-pair">Вход ${choice('case',v.cases.map((row,i)=>[i,row.label]))}</div>
+    <div class="v-data" id="vInput"></div>
+    <div class="v-data" id="vResult" aria-live="polite"></div>
+    <div id="vStatus"></div></div>`)
+   case 'reason':return pane('Разбор по шагам',`<div class="v-body">
+    ${choice('reason',v.sentences.map((_,i)=>[i,i+1]))}
+    <div id="vStatus" aria-live="polite"></div></div>`)
    case 'route':return pane(v.proxy?'Путь к обработчику':'Выбор location',`<div class="v-body">
      <div class="v-pair">Запрос${choice('url',v.proxy?[['/api/rooms','/api/rooms'],['/api/','/api/']]:[['/group/42','/group/42'],['/assets/app.css','/assets/app.css'],['/assets/old.js','/assets/old.js']])}</div>
      <div class="v-pair">${v.proxy?'proxy_pass':'При промахе в /assets/'}${choice('rule',v.proxy?[['keep','…:9001'],['strip','…:9001/']]:[['fallback','/index.html'],['strict','=404']])}</div>
@@ -64,6 +72,25 @@ export function setupVisuals({icon,esc,formatCode,progress}){
    $('vPrev').onclick=()=>move(-1)
    for(const btn of items('frame'))btn.onclick=()=>paint(+btn.dataset.frame)
    for(const line of items('line'))line.onclick=()=>paint(steps.findIndex(([a,b])=>+line.dataset.line>=a&&+line.dataset.line<=b))
+   paint(0)
+  }
+  if(v.type==='reason'||v.type==='sample'){
+   const sample=v.type==='sample', attr=sample?'case':'reason'
+   const rows=sample?v.cases:v.sentences
+   let i=0
+   function paint(n){
+    i=Math.max(0,Math.min(rows.length-1,n))
+    mark(attr,i)
+    const row=rows[i]
+    if(sample){
+     set('vInput','GET '+row.input)
+     set('vResult',row.output)
+    }
+    set('vStatus',sample?row.reason:row)
+   }
+   for(const btn of items(attr))btn.onclick=()=>paint(+btn.dataset[attr])
+   $('vReset').onclick=()=>paint(0)
+   move=delta=>{paint(i+delta);return true}
    paint(0)
   }
   if(v.type==='route'){

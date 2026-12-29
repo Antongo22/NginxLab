@@ -6,6 +6,7 @@ import subprocess as sp
 import sys
 from checks import Request, cases, inspect_response, inspect_pool
 from engine import execute
+from example import example
 from progress import IDS, passed, snapshot, record, expect
 
 
@@ -25,6 +26,9 @@ def custom(params):
 
 
 def run(action, n, params):
+    if action == "example":
+        expect(not params, "У примера свой набор запросов.")
+        return example(n)
     demo = action == "demo"
     check = action == "check"
     expect(not params or action in ("run", "demo"), "Параметры применяются только к run и demo.")
@@ -47,7 +51,7 @@ def run(action, n, params):
         if body and not body.startswith("<html>"):
             print("  ", body.strip()[:95])
         if check and (problem := inspect_response(req, status, headers, body)):
-            problems.append(f"{req.path} · {problem}")
+            problems.append(f"{req.path} · {req.label()} · {problem}")
     out = Path("sandbox") / n
     out.mkdir(parents=True, exist_ok=True)
     (out / "last.txt").write_text("\n".join(details) + "\nЖурналы Nginx\n" + logs)
@@ -64,7 +68,7 @@ def run(action, n, params):
 
 def main():
     parser = argparse.ArgumentParser(description="NginxLab · интерфейс запускается через ./lab web")
-    parser.add_argument("action", choices=["run", "plan", "demo", "check", "status"])
+    parser.add_argument("action", choices=["run", "example", "plan", "demo", "check", "status"])
     parser.add_argument("lesson", nargs="?", type=int, choices=range(1,16))
     parser.add_argument("-e", action="append", default=[], metavar="имя=значение")
     args = parser.parse_args()

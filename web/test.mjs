@@ -56,6 +56,13 @@ try {
   assert.equal($('num').textContent,'Урок '+String(i+1).padStart(2,'0'))
   assert.equal(d.querySelectorAll('.steps li').length,3)
   assert.ok($('docExample')&&$('docMistake'))
+  const task=$('reading').textContent
+  for(const heading of ['Что подготовлено','Входные данные','Самостоятельная проверка','Что сохранится'])assert.ok(task.includes(heading))
+  assert.ok(!task.includes('Минимальный пример'))
+  $('study').click()
+  assert.ok($('reading').textContent.includes('Минимальный пример'))
+  assert.ok(!$('reading').textContent.includes('Самостоятельная проверка'))
+  $('toTask').click()
   for(const name of Array.from($('fileTabs').children).map(b=>b.title)){
    Array.from($('fileTabs').children).find(b=>b.title===name).click()
    assert.equal($('fileTabs').querySelector('.active').title,name)

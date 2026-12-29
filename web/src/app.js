@@ -1,6 +1,6 @@
 import './style.css'
 import {setupDocs} from './docs'
-import {course} from './course'
+import {course,practice} from './course'
 import MarkdownIt from 'markdown-it'
 import {EditorState} from '@codemirror/state'
 import {EditorView,keymap,lineNumbers,highlightActiveLine,highlightActiveLineGutter,drawSelection} from '@codemirror/view'
@@ -159,26 +159,38 @@ function renderNav(){
  $('env').title='Среда выполнения'
 }
 function renderReading(){
- const [title,mins,summary,steps,expected,tip]=course[n-1]
+ const [,,summary,steps,expected]=course[n-1]
  const [text,hint]=lab.text.split('## Подсказка')
- const theory=text.split('## Проверь себя')[0].split('\n').slice(6).join('\n')
+ const [theory,task]=text.split('\n## Теория\n')[1].split('\n## Практика\n')
+ const [input,after]=task.split('### Что нужно сделать')
+ const [given,data]=input.split('### Исходная заготовка')
+ const [guide,requests]=data.split('### Как прочитать заготовку')[1].split('### Входные данные')
+ const follow=after.slice(after.indexOf('### Самостоятельная проверка'))
  const labels=['Задание','Теория','Подсказка']
  html('tabs',labels.map((l,i)=>`<button class="${tab===i?'on':''}">${icon([ListChecks,BookOpen,Lightbulb][i],17)}${l}</button>`).join(''))
  Array.from($('tabs').children).forEach((btn,i)=>btn.onclick=()=>{tab=i;renderReading()})
  if(tab===0){
   html('reading',`<p class="summary">${md.renderInline(summary)}</p>
     <div class="lesson-links">
-     <button id="docExample" class="secondary">${icon(BookOpenText,16)}Пример по шагам</button>
+     <button id="study" class="secondary">Сначала разберёмся</button>
+     <button id="docExample">${icon(BookOpenText,16)}Пример по шагам</button>
      <button id="docMistake">${icon(Lightbulb,16)}Частая ошибка</button>
     </div>
+    ${md.render(given)}
+    <details><summary>Как прочитать заготовку</summary>${codebox(lab.original['site.conf'])}${md.render(guide)}</details>
+    <h2>Входные данные</h2>${md.render(requests)}
     <h2>Что нужно сделать</h2>
     <ol class="steps">${steps.map(step=>`<li>${md.renderInline(step)}</li>`).join('')}</ol>
     <h2>Ожидаемый результат</h2>
     ${codebox(expected)}
-    <div class="tip">${icon(Info,18)}<div>${md.renderInline(tip)}</div></div>`)
+    ${md.render(follow)}`)
+  click('study',()=>{tab=1;renderReading()})
   click('docExample',()=>docs.example(n,4))
   click('docMistake',()=>docs.example(n,5))
- }else if(tab===1)html('reading',md.render(theory))
+ }else if(tab===1){
+  html('reading',md.render(theory)+'<button class="secondary" id="toTask">К заданию</button>')
+  click('toTask',()=>{tab=0;renderReading()})
+ }
  else {
   html('reading',`<h2>Подсказка к уроку ${num(n)}</h2>${md.render(hint)}`)
   if(lab.hasSolution){
@@ -198,7 +210,7 @@ async function showAnswer(){
   const files=await api('solution',{lesson:num(n)})
   if(button!==$('answer')||loading||!$('docs').hidden||$('modal').open)return
   const code=Object.entries(files).map(([name,value])=>`<h3>${esc(name)}</h3>${codebox(value)}`).join('')
-  const target='Пример запустится в новом контейнере.'
+  const target=practice[n-1].why+' Пример запустится в новом контейнере.'
   modal('Решение · '+course[n-1][0],`<p>Сравни пример со своим кодом. Для зачёта вернись в редактор и нажми «Проверить».</p>
    ${code}<p>${target} Твой код в редакторе сохранится.</p>
    <button class="primary" id="demo">${icon(Play,16)}Запустить пример</button>`)

@@ -7,14 +7,17 @@ import sys
 import unittest
 
 from progress import IDS
+from example import read_example
+from engine import execute
 
 
 class LabTests(unittest.TestCase):
     def test_course(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for name in ("tools", "work", "starters", "infra", "solutions", "lessons"):
+            for name in ("tools", "starters", "infra", "solutions", "lessons", "examples"):
                 shutil.copytree(name, root / name)
+            shutil.copytree(root/"starters", root/"work")
             def cli(*args, ok=True):
                 proc = sp.run([sys.executable, "tools/lab.py", *args], cwd=root,
                               stdout=sp.PIPE, stderr=sp.STDOUT, text=True)
@@ -24,6 +27,11 @@ class LabTests(unittest.TestCase):
                 with self.subTest(n=n):
                     file = root/"work"/n/"site.conf"
                     shutil.copy(root/"starters"/n/file.name, file)
+                    self.assertIn("Пример совпал", cli("example", n))
+                    extended = read_example(n)["extended"]
+                    if n == "14":
+                        extended = extended.replace("/certs/demo.", "/tmp/lab.")
+                    execute(extended.encode(), [], syntax=True)
                     cli("plan", n)
                     reason = {"10": "Проверь upstream", "14": "TLS"}.get(n, "✗ /")
                     self.assertIn(reason, cli("check", n, ok=False))
@@ -32,6 +40,29 @@ class LabTests(unittest.TestCase):
                     shutil.copy(root/"solutions"/n/file.name, file)
                     self.assertIn("зачтён", cli("check", n))
                     print(n, "OK", flush=True)
+            self.assertIn("15/15", cli("status"))
+            # Each mutant changes only one misconception in a working solution.
+            for n, before, after in [
+                ("01", "= /health", "/health"),
+                ("05", "$is_args$args", ""),
+                ("08", "9001/;", "9001;"),
+                ("09", "Host $host", "Host campus.test"),
+                ("11", '3600";', '3600" always;'),
+                ("12", "length 256", "length 255"),
+                ("12", "length 256", "length 257"),
+                ("13", "rate=1r/s", "rate=2r/s"),
+                ("14", "$request_uri", "$uri"),
+                ("15", "location /private/", "location = /private/"),
+            ]:
+                with self.subTest(n=n, change=after):
+                    file = root/"work"/n/"site.conf"
+                    good = file.read_text()
+                    self.assertIn(before, good)
+                    file.write_text(good.replace(before, after))
+                    try:
+                        self.assertIn("✗", cli("check", n, ok=False))
+                    finally:
+                        file.write_text(good)
             self.assertIn("15/15", cli("status"))
             (root/"work"/"01"/"site.conf").write_text("server { broken; }")
             self.assertIn("14/15", cli("status"))

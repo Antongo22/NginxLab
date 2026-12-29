@@ -1,0 +1,364 @@
+[
+  {
+    "config": "server {\n    listen 8080;\n    return 200 \"hi\";\n}",
+    "extended": "server {\n    listen 8080;\n    location = /ping {\n        return 200 \"pong\";\n    }\n}",
+    "cases": [
+      [
+        "/",
+        200,
+        "hi",
+        "В блоке нет различий между путями."
+      ],
+      [
+        "/ping",
+        200,
+        "hi",
+        "Тот же return завершает и этот запрос."
+      ],
+      [
+        "/ping/next",
+        200,
+        "hi",
+        "Пока нет отдельного правила для вложенного пути."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    root /tmp/site;\n}",
+    "extended": "server {\n    listen 8080;\n    root /srv/www;\n    index start.html;\n}",
+    "cases": [
+      [
+        "/index.html",
+        200,
+        "<h1>Campus 305</h1>",
+        "К /tmp/site прибавился путь /index.html."
+      ],
+      [
+        "/assets/app.css",
+        200,
+        "body { color: teal; }",
+        "Сохранился подкаталог assets."
+      ],
+      [
+        "/none.css",
+        404,
+        "",
+        "В выбранном каталоге файла нет."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080 default_server;\n    return 404;\n}\nserver {\n    listen 8080;\n    server_name img.test;\n    return 200 \"images\";\n}",
+    "extended": "server {\n    listen 8080 default_server;\n    return 404;\n}\nserver {\n    listen 8080;\n    server_name map.test;\n    return 200 \"map\";\n}",
+    "cases": [
+      [
+        "/",
+        200,
+        "images",
+        "Имя совпало с img.test.",
+        {
+          "host": "img.test"
+        }
+      ],
+      [
+        "/",
+        404,
+        "",
+        "Другого известного имени нет.",
+        {
+          "host": "old.test"
+        }
+      ],
+      [
+        "/logo",
+        200,
+        "images",
+        "Путь изменился, выбран тот же сайт.",
+        {
+          "host": "img.test"
+        }
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    location /pub/ {\n        alias /tmp/files/;\n    }\n}",
+    "extended": "server {\n    listen 8080;\n    location /maps/ {\n        alias /data/plans/;\n    }\n}",
+    "cases": [
+      [
+        "/pub/plan.txt",
+        200,
+        "Monday 10:00 / room 305",
+        "После замены получился /tmp/files/plan.txt."
+      ],
+      [
+        "/pub/extra.txt",
+        200,
+        "Tuesday 11:00 / room 412",
+        "Изменился остаток пути."
+      ],
+      [
+        "/pub/bad.txt",
+        404,
+        "",
+        "Путь составлен, но bad.txt не существует."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    return 302 https://campus.test/help;\n}",
+    "extended": "server {\n    listen 8080;\n    location = /map {\n        return 301 https://campus.test/plan$is_args$args;\n    }\n}",
+    "cases": [
+      [
+        "/a",
+        302,
+        "",
+        "Указан один постоянный текст адреса.",
+        {},
+        {
+          "location": "https://campus.test/help"
+        }
+      ],
+      [
+        "/a?x=1",
+        302,
+        "",
+        "Значение x потерялось. В правиле нет подстановки.",
+        {},
+        {
+          "location": "https://campus.test/help"
+        }
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    root /tmp/site;\n    location / {\n        try_files $uri =404;\n    }\n}",
+    "extended": "server {\n    listen 8080;\n    location /scripts/ {\n        try_files $uri =404;\n    }\n    location / {\n        try_files $uri /app.html;\n    }\n}",
+    "cases": [
+      [
+        "/assets/app.css",
+        200,
+        "body { color: teal; }",
+        "Первый кандидат существует."
+      ],
+      [
+        "/item/8",
+        404,
+        "",
+        "Маршрута нет на диске. Последний аргумент возвращает статус."
+      ],
+      [
+        "/index.html",
+        200,
+        "<h1>Campus 305</h1>",
+        "Файл интерфейса можно прочитать напрямую."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 /index.html;\n}",
+    "extended": "server {\n    listen 8080;\n    root /srv/help;\n    error_page 404 /missing.html;\n    location = /missing.html {\n        internal;\n    }\n}",
+    "cases": [
+      [
+        "/gone",
+        404,
+        "<h1>Campus 305</h1>",
+        "Исходный файл отсутствует. Тело взято со стартовой страницы."
+      ],
+      [
+        "/index.html",
+        200,
+        "<h1>Campus 305</h1>",
+        "Прямой запрос нашёл файл. Тело то же, статус другой."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    location /v1/ {\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
+    "extended": "server {\n    listen 8080;\n    location /v1/ {\n        proxy_pass http://127.0.0.1:9001/;\n    }\n}",
+    "cases": [
+      [
+        "/v1/items",
+        200,
+        "blue /v1/items",
+        "В адресе назначения нет пути."
+      ],
+      [
+        "/v1/items?x=3",
+        200,
+        "blue /v1/items?x=3",
+        "Запрос сохранил параметры."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host $host;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
+    "extended": "server {\n    listen 8080;\n    location /links/ {\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}",
+    "cases": [
+      [
+        "/echo",
+        200,
+        "host=demo.test ip= scheme=",
+        "Имя пришло в Host. Два других поля не заданы.",
+        {
+          "host": "demo.test"
+        }
+      ],
+      [
+        "/echo",
+        200,
+        "host=img.test ip= scheme=",
+        "Смена Host меняет данные при той же настройке.",
+        {
+          "host": "img.test"
+        }
+      ]
+    ]
+  },
+  {
+    "config": "upstream images {\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://images; }\n}",
+    "extended": "upstream maps {\n    server 127.0.0.1:9001;\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://maps; }\n}",
+    "cases": [
+      [
+        "/a",
+        200,
+        "green /a",
+        "В группе один узел."
+      ],
+      [
+        "/b",
+        200,
+        "green /b",
+        "Изменился путь, выбор узла остался тем же."
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    root /tmp/site;\n    add_header Cache-Control \"max-age=120\";\n}",
+    "extended": "server {\n    listen 8080;\n    location /fonts/ {\n        add_header Cache-Control \"max-age=86400\";\n    }\n    location /profile/ {\n        add_header Cache-Control \"no-store\";\n    }\n}",
+    "cases": [
+      [
+        "/assets/app.css",
+        200,
+        "body { color: teal; }",
+        "Успешный ответ получает срок свежести.",
+        {},
+        {
+          "cache-control": "max-age=120"
+        }
+      ],
+      [
+        "/missing.css",
+        404,
+        "",
+        "Для 404 обычный add_header пропускает поле.",
+        {},
+        {
+          "cache-control": null
+        }
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n}",
+    "extended": "server {\n    listen 8080;\n    gzip on;\n    gzip_types application/json;\n    gzip_min_length 512;\n    gzip_vary on;\n}",
+    "cases": [
+      [
+        "/news.txt",
+        200,
+        "",
+        "Клиент допускает сжатие.",
+        {
+          "gzip": true
+        },
+        {
+          "content-encoding": "gzip"
+        }
+      ],
+      [
+        "/news.txt",
+        200,
+        "",
+        "Клиент ничего не объявлял.",
+        {},
+        {
+          "content-encoding": null
+        }
+      ]
+    ]
+  },
+  {
+    "config": "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n}",
+    "extended": "limit_req_zone $binary_remote_addr zone=feed:1m rate=2r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    location /feed/ {\n        limit_req zone=feed;\n        limit_req_status 429;\n    }\n}",
+    "cases": [
+      [
+        "/news.txt",
+        200,
+        "",
+        "Первый запрос проходит."
+      ],
+      [
+        "/news.txt",
+        503,
+        "",
+        "Повтор сразу после первого отклонён."
+      ],
+      [
+        "/news.txt",
+        200,
+        "",
+        "Через 1,05 секунды запрос снова разрешён.",
+        {
+          "pause": 1.05
+        }
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8443 ssl;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    return 200 \"ready\";\n}",
+    "extended": "server {\n    listen 9443 ssl;\n    server_name demo.test;\n    ssl_certificate /certs/demo.crt;\n    ssl_certificate_key /certs/demo.key;\n}",
+    "cases": [
+      [
+        "/",
+        200,
+        "ready",
+        "Клиент доверяет временному сертификату для campus.test.",
+        {
+          "tls": true
+        }
+      ],
+      [
+        "/status",
+        200,
+        "ready",
+        "Путь меняется после успешного установления TLS.",
+        {
+          "tls": true
+        }
+      ]
+    ]
+  },
+  {
+    "config": "server {\n    listen 8080;\n    root /tmp/site;\n    location /assets/ {\n        deny all;\n    }\n}",
+    "extended": "upstream maps { server 127.0.0.1:9001; }\nserver {\n    listen 8080;\n    location = /ready { return 200 \"ok\"; }\n    location /staff/ { deny all; }\n    location /v1/ { proxy_pass http://maps/; }\n    location /img/ { try_files $uri =404; }\n    location / { try_files $uri /app.html; }\n}",
+    "cases": [
+      [
+        "/assets/app.css",
+        403,
+        "",
+        "Даже существующий файл недоступен."
+      ],
+      [
+        "/assets/absent.css",
+        403,
+        "",
+        "Запрет срабатывает до поиска файла."
+      ],
+      [
+        "/index.html",
+        200,
+        "<h1>Campus 305</h1>",
+        "Запрос за пределами закрытого раздела проходит."
+      ]
+    ]
+  }
+]
