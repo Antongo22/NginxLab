@@ -49,8 +49,8 @@
     "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n    gzip_min_length 256;\n    gzip_vary on;\n}"
   ],
   "13": [
-    "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n    limit_req_status 503;\n}",
-    "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n    limit_req_status 429;\n}"
+    "limit_req_zone $binary_remote_addr zone=readers:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=readers;\n    limit_req_status 503;\n}",
+    "limit_req_zone $binary_remote_addr zone=readers:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=readers;\n    limit_req_status 429;\n}"
   ],
   "14": [
     "server {\n    listen 8080;\n    return 308 https://campus.test:8443$request_uri;\n}\n\nserver {\n    listen 8443 ssl;\n    server_name campus.test;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    root /tmp/site;\n    index index.html;\n}"

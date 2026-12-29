@@ -30,7 +30,7 @@ export function diagramConfigs(){
   10:[pool,pool.replace(':9002;',':9002 down;'),pool.replace(':9001;',':9001 down;')],
   11:variants(basic(11),'max-age=120','max-age=120','no-cache','no-store'),
   12:[syntax[11].code],
-  13:variants(basic(13),'limit_req zone=one;',...['503','429'].map(code=>'limit_req zone=one;\n    limit_req_status '+code+';')),
+  13:variants(basic(13),'limit_req zone=readers;',...['503','429'].map(code=>'limit_req zone=readers;\n    limit_req_status '+code+';')),
   14:[file(14)],
   15:[file(15)]
  }

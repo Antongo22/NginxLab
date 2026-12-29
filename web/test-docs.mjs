@@ -2,6 +2,7 @@ import {JSDOM} from 'jsdom'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {setTimeout as delay} from 'node:timers/promises'
+import {terms} from './src/terms.js'
 import {full,lessonPlan,sections,address} from './src/deck.js'
 
 const read=f=>readFileSync(f,'utf8')
@@ -166,6 +167,8 @@ try {
   $('docNext').click()
  }
  $('docTerms').click()
- assert.equal(d.querySelectorAll('#termList dt').length,60)
+ const renderedTerms=Array.from(d.querySelectorAll('#termList dt'),el=>el.textContent)
+ assert.deepEqual(renderedTerms.sort(),terms.map(([name])=>name).sort())
+ assert.ok(renderedTerms.includes('readers'))
  console.log(full.length+' slides, 45-slide class, navigation, examples and glossary OK')
 } finally {w.close()}

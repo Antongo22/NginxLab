@@ -20,8 +20,8 @@ function rules(n,[input,option],branch){
   case 10:return [['upstream maps','Группа'],['server 127.0.0.1:'+(branch===0?9001:9002),branch===0?'Выбран blue':'Выбран green']]
   case 11:return [['add_header Cache-Control ','Первый ответ']]
   case 12:return [['gzip on;',option?'Клиент не просил gzip':'Сжатие включено'],['gzip_min_length ',input?'Ниже порога':'Порог достигнут']]
-  case 13:return branch===1?[['limit_req zone=','Проверка лимита'],['limit_req_status ','Код отказа']]
-   :[['limit_req_zone ',''],['limit_req zone=','Лимит соблюдён']]
+  case 13:return [['limit_req_zone ',''],['limit_req zone=','Подключение зоны'],
+   ...(branch===1?[['limit_req_status ','Код отказа']]:[])]
   case 14:return branch===2?[['return 308','Переход не выполнен']]
    :branch===1?[['listen 8443','Начало TLS'],['ssl_certificate ','Клиент отклонил имя']]
    :[['listen 8443','Защищённый порт'],['index ','Главная страница']]

@@ -238,16 +238,16 @@ gzip_vary on;`,
   lead:'Клиент отправляет два запроса подряд с одного адреса. Сначала опишем общее хранилище счётчиков, затем включим ограничение на сайте.',
   rows:[
    ['limit_req_zone $binary_remote_addr','Выделить зону учёта. Ключом служит IP клиента в компактной записи.'],
-   ['zone=hits:1m','Имя hits и размер памяти 1 мегабайт. Внутри аргумента пробелов нет.'],
+   ['zone=readers:1m','Имя readers связывает две директивы. После двоеточия задаём размер зоны в 1 МБ.'],
    ['rate=6r/m','Шесть запросов в минуту. Интервал между запросами равен 10 секундам.'],
-   ['limit_req zone=hits;','Применить правило по имени зоны. Размер здесь не повторяют.'],
+   ['limit_req zone=readers;','Подключить зону readers из строки 1. Размер здесь не повторяют.'],
    ['limit_req_status 429;','Вернуть 429 при превышении скорости.']
   ],
-  text:`limit_req_zone $binary_remote_addr zone=hits:1m rate=6r/m;
+  text:`limit_req_zone $binary_remote_addr zone=readers:1m rate=6r/m;
 server {
     listen 8080;
     root /tmp/site;
-    limit_req zone=hits;
+    limit_req zone=readers;
     limit_req_status 429;
 }`,
   cases:[{path:'/index.html'},{path:'/lost.html',status:429}],

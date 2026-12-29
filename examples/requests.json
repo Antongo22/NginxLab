@@ -535,8 +535,8 @@
     }
   },
   {
-    "config": "limit_req_zone $binary_remote_addr zone=one:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=one;\n}",
-    "extended": "limit_req_zone $binary_remote_addr zone=feed:1m rate=2r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    location /feed/ {\n        limit_req zone=feed;\n        limit_req_status 429;\n    }\n}",
+    "config": "limit_req_zone $binary_remote_addr zone=readers:1m rate=1r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=readers;\n}",
+    "extended": "limit_req_zone $binary_remote_addr zone=readers:1m rate=2r/s;\nserver {\n    listen 8080;\n    root /tmp/site;\n    location /feed/ {\n        limit_req zone=readers;\n        limit_req_status 429;\n    }\n}",
     "cases": [
       [
         "/news.txt",
@@ -561,7 +561,7 @@
       ]
     ],
     "syntax": {
-      "config": "limit_req_zone $binary_remote_addr zone=hits:1m rate=6r/m;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=hits;\n    limit_req_status 429;\n}",
+      "config": "limit_req_zone $binary_remote_addr zone=readers:1m rate=6r/m;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=readers;\n    limit_req_status 429;\n}",
       "cases": [
         {
           "path": "/index.html"

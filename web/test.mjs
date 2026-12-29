@@ -75,6 +75,12 @@ try {
   assert.ok($('reading').textContent.includes('Разбор синтаксиса.'))
   assert.ok($('reading').textContent.includes('./lab syntax '+(i+1)))
   assert.ok($('reading').querySelector('table'))
+  if(i+1===13){
+   const zone=read('../starters/13/site.conf').match(/zone=(\w+):/)[1]
+   const theory=$('reading').textContent
+   assert.ok(theory.includes('zone='+zone+':1m'))
+   assert.ok(theory.includes('limit_req zone='+zone+';'))
+  }
   $('toTask').click()
   for(const name of Array.from($('fileTabs').children).map(b=>b.title)){
    Array.from($('fileTabs').children).find(b=>b.title===name).click()
