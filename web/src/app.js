@@ -4,6 +4,9 @@ import {references,describeTreePath} from './file-tree-guide.js'
 import {observeRun} from './variable-source.js'
 import {mapKey} from './diagrams.js'
 import './style.css'
+import {workshop,exampleCode} from './workshop.js'
+import {prepare} from './preparation.js'
+import {solutionView,bindSolution} from './solution.js'
 import {setupDocs} from './docs'
 import {course,practice} from './course'
 import MarkdownIt from 'markdown-it'
@@ -191,6 +194,9 @@ function renderNav(){
  html('env',`<i></i>Docker${icon(ChevronDown,14)}`)
  $('env').title='Среда выполнения'
 }
+function highlighted(text,name){
+ return exampleCode(text,nginx.parser,highlight,esc)
+}
 function renderReading(){
  const [,,summary,steps,expected]=course[n-1]
  const [text,hint]=lab.text.split('## Подсказка')
@@ -249,21 +255,35 @@ function renderReading(){
    else $('reading').scrollTop=0
   }
  }
+ $('solution').hidden=!(lab.hasSolution)
+ $('reading').onscroll=null
+ if(tab===0)workshop({root:$('reading'),n,lab,switchFile,esc,codebox,highlighted,
+  showHint:()=>$('tabs').children[2].click(),runSample:()=>start('syntax')})
  enhance($('reading'));$('reading').scrollTop=0
 }
-async function showAnswer(){
- const button=$('answer')
+async function showAnswer(event){
+ if(loading||busy||!lab)return
+ const button=event.currentTarget,current=lab
  button.disabled=true
  try{
   const files=await api('solution',{lesson:num(n)})
-  if(button!==$('answer')||loading||!$('docs').hidden||$('modal').open)return
-  const code=Object.entries(files).map(([name,value])=>`<h3>${esc(name)}</h3>${codebox(value)}`).join('')
+  if(lab!==current||busy||loading||!$('docs').hidden||$('modal').open)return
+  const code=solutionView({lesson:prepare(n),files,work:lab.files,esc,highlighted})
   const target=practice[n-1].why+' Пример запустится в новом контейнере.'
   modal('Решение · '+course[n-1][0],`<p>Сравни пример со своим кодом. Для зачёта вернись в редактор и нажми «Проверить».</p>
    ${code}<p>${target} Твой код в редакторе сохранится.</p>
    <button class="secondary" id="answerSyntax">${icon(Code2,16)}Разбор синтаксиса</button>
    <button class="primary" id="demo">${icon(Play,16)}Запустить пример</button>`)
   click('answerSyntax',()=>{close();docs.example(n,11)})
+  bindSolution($('modalBody'),file,(name,line)=>{
+   close()
+   switchFile(name)
+   if(line){
+    const anchor=editor.state.doc.line(Math.min(line,editor.state.doc.lines)).from
+    editor.dispatch({selection:{anchor},effects:EditorView.scrollIntoView(anchor,{y:'center'})})
+   }
+   editor.focus()
+  })
   click('demo',()=>{close();start('demo')})
  }finally{button.disabled=false}
 }
@@ -356,12 +376,12 @@ function buttons(){
  html('run',busy?icon(Square,15)+'Остановить':icon(Play,16)+'Запустить')
  html('check',icon(CircleCheck,17)+'Проверить')
  $('run').classList.toggle('stop',busy)
- $('submit').disabled=$('check').disabled=$('extra').disabled=busy
+ $('solution').disabled=$('submit').disabled=$('check').disabled=$('extra').disabled=busy
  $('reset').disabled=busy||!!lab?.references[file]
  $('run').disabled=busy&&!job
  $('editor').inert=busy
 }
-const labels={run:'Запуск',demo:'Эталон',check:'Проверка',plan:'Синтаксис · nginx -t'}
+const labels={run:'Запуск',syntax:'Учебный пример',demo:'Эталон',check:'Проверка',plan:'Синтаксис · nginx -t'}
 async function sync(){
  const state=await api('state')
  progress=state.passed;completed=state.completed
@@ -472,6 +492,8 @@ click('previous',()=>go(n-1))
 click('next',nextLesson)
 click('run',()=>busy&&job?api('stop',{id:job.id}):start('run'))
 click('check',()=>start('check'))
+html('solution',icon(Code2,16)+'Решение')
+click('solution',showAnswer)
 click('saved',async()=>{await save();notice('Файлы сохранены в work/'+num(n))})
 click('extra',()=>{$('extras').hidden=!$('extras').hidden})
 click('terminalTab',()=>displayConsole(0))

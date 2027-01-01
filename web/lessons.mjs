@@ -1,3 +1,5 @@
+import {prepare} from './src/preparation.js'
+import {guideMarkdown} from './src/guide.js'
 import {comparisons} from './src/lesson-slides.js'
 import {diagramConfigs} from './diagram-configs.mjs'
 import {diagrams} from './src/diagrams.js'
@@ -108,7 +110,7 @@ practice.forEach((p,i)=>{
   '### Ожидаемые ответы',block(p.output),own,
   '## Подсказка',p.hint,i===14?'После проверки открой «Итоги курса».':'[Следующий урок]('+String(i+2).padStart(2,'0')+'.md)'
  ].filter(Boolean).join('\n\n')+'\n'
- writeFileSync('../lessons/'+id+'.md',text)
+ writeFileSync('../lessons/'+id+'.md',text.replace('\n## ',()=>'\n'+guideMarkdown(prepare(i+1))+'\n\n## '))
 })
 writeFileSync('../examples/requests.json',JSON.stringify(examples.map((example,i)=>{
  const {code:config,cases,out}=syntax[i]
