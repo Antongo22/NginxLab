@@ -1,0 +1,572 @@
+[
+  {
+    "log": "server {\n    listen 8080;\n    location = /ping {  # проверка\n        return 200 \"web ok\";\n    }\n    location / { return 404; }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /ping  200  web ok\nGET /ping/  404\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    location = /ping {  # проверка\n        return 200 \"web ok\";\n    }\n    location / { return 404; }\n}"
+    },
+    "requests": [
+      {
+        "path": "/health",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/health/detail",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/health/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/health?probe=1",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/absent",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    root /tmp/site;\n    index absent.html index.html;\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /  200  <h1>Campus 305</h1>\nGET /lost.html  200  Campus: page missing\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    root /tmp/site;\n    index absent.html index.html;\n}"
+    },
+    "requests": [
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/assets/app.css",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/absent",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080 default_server;\n    return 404;\n}\nserver {\n    listen 8080;\n    server_name img.test cdn.test;\n    return 200 \"site=$host\";\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET cdn.test/  200  site=cdn.test\nGET no.test/  404\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080 default_server;\n    return 404;\n}\nserver {\n    listen 8080;\n    server_name img.test cdn.test;\n    return 200 \"site=$host\";\n}"
+    },
+    "requests": [
+      {
+        "path": "/",
+        "host": "plan.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "other.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "old.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    location /static/ {\n        alias /tmp/site/assets/;\n    }\n    location / { return 404; }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /static/app.css  200  body { color: teal; }\nGET /staticx/app.css  404\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    location /static/ {\n        alias /tmp/site/assets/;\n    }\n    location / { return 404; }\n}"
+    },
+    "requests": [
+      {
+        "path": "/docs/plan.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/docs/extra.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/docs/missing.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/files/plan.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    return 302 https://go.test/to$is_args$args;\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /a?x=1&y=2  302  location: https://go.test/to?x=1&y=2\nGET /a  302  location: https://go.test/to\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    return 302 https://go.test/to$is_args$args;\n}"
+    },
+    "requests": [
+      {
+        "path": "/old?day=mon&room=305",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/old",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/old?tag=web&v=2",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/old/sub",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/new",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    root /tmp/site;\n    location = /pic { return 200 \"picture\"; }\n    location / {\n        try_files $uri /lost.html =404;\n    }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /pic  200  picture\nGET /x?a=1  200  Campus: page missing\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    root /tmp/site;\n    location = /pic { return 200 \"picture\"; }\n    location / {\n        try_files $uri /lost.html =404;\n    }\n}"
+    },
+    "requests": [
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/assets/app.css",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/group/42",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/assets/lost.js",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 =410 /lost.html;\n    location = /lost.html { internal; }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /retired  410  Campus: page missing\nGET /index.html  200  <h1>Campus 305</h1>\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    root /tmp/site;\n    error_page 404 =410 /lost.html;\n    location = /lost.html { internal; }\n}"
+    },
+    "requests": [
+      {
+        "path": "/gone",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/absent",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    location /v2/ {\n        proxy_pass http://127.0.0.1:9002/base/;\n    }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /v2/a?n=1  200  green /base/a?n=1\nGET /v2/  200  green /base/\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    location /v2/ {\n        proxy_pass http://127.0.0.1:9002/base/;\n    }\n}"
+    },
+    "requests": [
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/groups/42",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/rooms",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host fixed.test;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET demo.test/echo  200  host=fixed.test ip=127.0.0.1 scheme=http\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    location /echo {\n        proxy_set_header Host fixed.test;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_pass http://127.0.0.1:9001;\n    }\n}"
+    },
+    "requests": [
+      {
+        "path": "/echo",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/echo",
+        "host": "demo.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/echo",
+        "host": "plan.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/absent",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "upstream pool {\n    server 127.0.0.1:9001 weight=2;\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://pool; }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /a  200  blue /a\nGET /b  200  green /b\nGET /c  200  blue /c\n",
+    "files": {
+      "site.conf": "upstream pool {\n    server 127.0.0.1:9001 weight=2;\n    server 127.0.0.1:9002;\n}\nserver {\n    listen 8080;\n    location / { proxy_pass http://pool; }\n}"
+    },
+    "requests": [
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/groups/42",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    location /a {\n        add_header X-Mode \"read only\" always;\n        return 404;\n    }\n    location /b {\n        add_header X-Mode \"read only\";\n        return 404;\n    }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /a  404  x-mode: read only\nGET /b  404  без x-mode\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    location /a {\n        add_header X-Mode \"read only\" always;\n        return 404;\n    }\n    location /b {\n        add_header X-Mode \"read only\";\n        return 404;\n    }\n}"
+    },
+    "requests": [
+      {
+        "path": "/assets/app.css",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/assets/lost.js",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n    gzip_min_length 256;\n    gzip_vary on;\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /small.txt  200  без content-encoding\nGET /limit.txt  200  content-encoding: gzip\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    root /tmp/site;\n    gzip on;\n    gzip_types text/plain;\n    gzip_min_length 256;\n    gzip_vary on;\n}"
+    },
+    "requests": [
+      {
+        "path": "/news.txt",
+        "host": "campus.test",
+        "gzip": true,
+        "tls": false
+      },
+      {
+        "path": "/news.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": true,
+        "tls": false
+      },
+      {
+        "path": "/small.txt",
+        "host": "campus.test",
+        "gzip": true,
+        "tls": false
+      },
+      {
+        "path": "/limit.txt",
+        "host": "campus.test",
+        "gzip": true,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "limit_req_zone $binary_remote_addr zone=readers:1m rate=6r/m;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=readers;\n    limit_req_status 429;\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /index.html  200\nGET /lost.html  429\n",
+    "files": {
+      "site.conf": "limit_req_zone $binary_remote_addr zone=readers:1m rate=6r/m;\nserver {\n    listen 8080;\n    root /tmp/site;\n    limit_req zone=readers;\n    limit_req_status 429;\n}"
+    },
+    "requests": [
+      {
+        "path": "/news.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/news.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/news.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/news.txt",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8443 ssl;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    return 200 \"$scheme $request_uri\";\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /read?p=1  200  https /read?p=1\n",
+    "files": {
+      "site.conf": "server {\n    listen 8443 ssl;\n    ssl_certificate /tmp/lab.crt;\n    ssl_certificate_key /tmp/lab.key;\n    return 200 \"$scheme $request_uri\";\n}"
+    },
+    "requests": [
+      {
+        "path": "/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": true
+      },
+      {
+        "path": "/assets/app.css",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": true
+      },
+      {
+        "path": "/missing",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": true
+      }
+    ]
+  },
+  {
+    "log": "server {\n    listen 8080;\n    root /tmp/site;\n    location /assets/ {\n        allow 127.0.0.1;\n        deny all;\n    }\n    location / { deny all; }\n}\n▶ nginx -t  ·  nginx:alpine\n✓ Синтаксис верный\nGET /assets/app.css  200  body { color: teal; }\nGET /index.html  403\n",
+    "files": {
+      "site.conf": "server {\n    listen 8080;\n    root /tmp/site;\n    location /assets/ {\n        allow 127.0.0.1;\n        deny all;\n    }\n    location / { deny all; }\n}"
+    },
+    "requests": [
+      {
+        "path": "/health",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/assets/app.css",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/assets/missing.js",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/groups/42",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/private/notes",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/private/",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/rooms?day=mon",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      },
+      {
+        "path": "/api/groups/42",
+        "host": "campus.test",
+        "gzip": false,
+        "tls": false
+      }
+    ]
+  }
+]

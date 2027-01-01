@@ -1,3 +1,6 @@
+import {linkTable} from './linked-code.js'
+import {setupLessonPicker} from './lesson-picker.js'
+import {setupLessonView} from './lesson-view.js'
 import {mapKey} from './diagrams.js'
 import './docs.css'
 import {chapters,full,lessonPlan,sections,address} from './deck.js'
@@ -41,7 +44,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   <button id="docShade" aria-label="Скрыть содержание"></button>
   <div class="d-work">
     <div class="d-top">
-     <div id="docTopic"></div>
+     <div class="d-context"><button id="docLessons" aria-haspopup="dialog" aria-controls="docPicker">${icon(ListTree,17)}Все уроки</button><div id="docTopic"></div></div>
      <div id="docSteps"></div>
     </div>
     <div id="docScroll">
@@ -49,6 +52,8 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
     </div>
     <div class="d-foot">
      ${button('docPractice',Code2,'К практике')}
+     ${button('docOutput',SquareTerminal,'Запуск и вывод')}
+     ${button('docTheory',BookOpenText,'Теория')}
      ${button('docTerms',BookA,'Словарь')}
      ${button('docToggleNotes',NotebookPen,'Пояснение')}
      <div class="d-shortcuts"><kbd>←</kbd><kbd>→</kbd> Слайды <span id="docStepKeys"><kbd>↑</kbd><kbd>↓</kbd> Шаги</span> <kbd>A</kbd> Ответ <span id="docFullKeys"><kbd>F</kbd> Весь экран</span></div>
@@ -66,6 +71,18 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
    <div id="termList"></div>
   </dialog>`
 
+ $('lessonSlides').innerHTML=icon(Presentation,16)+'<span class="long">Презентация урока</span><span class="short">Слайды</span>'
+ $('lessonSlides').onclick=()=>{detour=null;openFull(num(current()),1,true,true)}
+ const picker=setupLessonPicker({root,icon,esc,course,num,choose:id=>{
+  if(paced())detour={pos,show}
+  openFull(id,1,show)
+ }})
+ $('docLessons').onclick=()=>picker.open(num(entry().lesson))
+ const viewer=setupLessonView({root,icon,esc,formatCode})
+ $('docOutput').onclick=()=>viewer.open(entry().lesson,'output')
+ $('docTheory').onclick=()=>viewer.open(entry().lesson,'theory')
+ $('docOutput').title='Файлы, Bash (B), запуск и вывод'
+ $('docTheory').title='Теория (T)'
  const normalize=text=>text.toLowerCase().replaceAll('ё','е')
  const dictionary=terms.map(([name,definition,keys])=>({
   keys:keys.map(normalize),text:normalize([name,definition,...keys].join(' ')),
@@ -110,7 +127,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
     <button aria-pressed="true" aria-controls="syntaxTable" id="syntaxExplain">Разбор</button>
     <button aria-pressed="false" aria-controls="syntaxCode" id="syntaxExample">Код и вывод</button>
    </div>
-   <div id="syntaxTable">${visual({type:'table',rows:v.rows})}</div>
+   <div class="syntax-table" id="syntaxTable">${visual({type:'table',rows:v.rows})}</div>
    <div class="d-code" id="syntaxCode" hidden>
     <div class="d-caption">${icon(FileText,17)}site.conf ${compact('docCopy',Copy,'Скопировать код примера')}</div>
     <pre>${formatCode(v.text)}</pre>
@@ -194,8 +211,12 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
    </div>`
   visuals.attach(item.visual,lesson=>exit(true,lesson))
   if(item.visual.type==='syntax'){
-   $('docPage').querySelector('.d-copy').append($('docNotes'))
+   const slide=$('docPage').querySelector('.d-slide')
+   slide.classList.add('code-focus')
+   slide.querySelector('.d-copy').insertAdjacentHTML('beforeend','<div class="linked-code"></div>')
+   linkTable(slide,item.lesson,{icon,esc,formatCode})
    function switchView(code){
+    slide.classList.toggle('show-output',code)
     $('syntaxTable').hidden=code
     $('syntaxCode').hidden=!code
     $('syntaxExplain').setAttribute('aria-pressed',!code)
@@ -251,6 +272,8 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   $('docToggleNotes').setAttribute('aria-pressed',notes)
  }
  function display(list,i,present,push=false){
+  viewer.close()
+  picker.close()
   if(!list[i])return
   if(root.hidden){
    returnTo=document.activeElement
@@ -270,6 +293,8 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   display(pages,i,show)
  }
  function hide(){
+  viewer.close()
+  picker.close()
   if(root.hidden)return
   if($('mapConfigDialog')?.open)$('mapConfigDialog').close()
   if($('docDictionary').open)$('docDictionary').close()
@@ -296,7 +321,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   display(full,idx<0?0:idx,present,push)
  }
  function expandTopic(present,id=entry().id,key=entry().key){
-  detour={pos,show}
+  if(paced())detour={pos,show}
   openFull(id,key,present)
  }
  function fromURL(){
@@ -378,6 +403,7 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   if(notes)$('docNotes').scrollIntoView?.({block:'nearest'})
  }
  document.addEventListener('keydown',e=>{
+  if(viewer.key(e)||picker.key(e))return
   if(root.hidden||e.ctrlKey||e.altKey||e.metaKey)return
   const key=e.key
   if($('mapConfigDialog')?.open){
@@ -401,10 +427,17 @@ export function setupDocs({icon,esc,openLesson,current,progress,results}){
   }else if(key==='ArrowRight'||key==='PageDown'||(key===' '&&e.target.tagName!=='BUTTON'))jump(pos+1)
   else if(key==='ArrowLeft'||key==='PageUp')jump(pos-1)
   else if(key==='ArrowDown'||key==='ArrowUp'){
-   if(!visuals.move(key==='ArrowDown'?1:-1))return
+   if(entry().visual.type==='syntax'&&!$('syntaxTable').hidden){
+    const rows=[...$('syntaxTable').querySelectorAll('tr:has(td)')]
+    const i=rows.indexOf(document.activeElement)
+    rows[Math.max(0,Math.min(rows.length-1,i+(key==='ArrowDown'?1:-1)))].focus()
+   }else if(!visuals.move(key==='ArrowDown'?1:-1))return
   }
   else if(key==='Home')jump(0)
   else if(key==='End')jump(pages.length-1)
+  else if(e.code==='KeyT')$('docTheory').click()
+  else if(e.code==='KeyB')viewer.open(entry().lesson,'bash')
+  else if(e.code==='KeyS')entry().visual.type==='syntax'?$('docOutput').click():expandTopic(show,num(entry().lesson),11)
   else if(e.code==='KeyF')screen()
   else if(e.code==='KeyG')$('docTerms').click()
   else if(e.code==='KeyA')toggleAnswer()
